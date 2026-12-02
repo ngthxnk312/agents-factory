@@ -21,6 +21,7 @@
   ],
   "skillsDirs": [],
   "_doc_skillsDirs": "Extra folders of fallback SKILL.md skills (lowest priority: project and machine skills always win).",
+  "_doc_agents": "Models are auto-discovered from each installed CLI (and cached in data/models-cache.json). Optional per-agent overrides: models ([['id','Label']]), modelsCmd (['cli','models']), modelsStatic (true to disable auto-discovery).",
   "agents": {
     "claude": {
       "bin": "claude"
@@ -29,13 +30,7 @@
       "bin": "agy"
     },
     "codex": {
-      "bin": "codex",
-      "models": [
-        [
-          "gpt-5-codex",
-          "GPT-5 Codex"
-        ]
-      ]
+      "bin": "codex"
     },
     "gemini": {
       "bin": "gemini"

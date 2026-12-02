@@ -383,7 +383,68 @@ function render() {
 }
 
 // ---------- agents (Claude / Antigravity / Codex / Gemini / custom) ----------
-const agentDef = k => ((state.overview && state.overview.agents) || []).find(a => a.key === (k || 'claude')) || { key: k || 'claude', label: k === 'claude' || !k ? 'Claude Code' : k, icon: '✦', color: '#d97757', models: [['opus', 'Opus'], ['opus[1m]', 'Opus 1M'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku'], ['fable', 'Fable']], modes: ['', 'acceptEdits', 'plan', 'auto', 'bypassPermissions'] };
+const agentDef = k => ((state.overview && state.overview.agents) || []).find(a => a.key === (k || 'claude')) || { key: k || 'claude', label: k === 'claude' || !k ? 'Claude Code' : k, icon: '✦', color: '#d97757', models: [['opus', 'Opus'], ['opus[1m]', 'Opus 1M'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku']], modes: ['', 'acceptEdits', 'plan', 'auto', 'bypassPermissions'] };
+const CUSTOM_MODEL_VAL = '__custom__';
+const REFRESH_MODELS_VAL = '__refresh__';
+function fillModelSelect(sel, ag, curVal, defaultLabel, prefix = '') {
+  if (!sel) return;
+  const models = (ag && ag.models) || [];
+  const opts = [['', defaultLabel], ...models.map(([v, l]) => [v, prefix + l])];
+  if (curVal && !opts.some(m => m[0] === curVal)) opts.push([curVal, prefix + curVal]);
+  opts.push([CUSTOM_MODEL_VAL, '✎ ' + tr('app.model.customOpt')]);
+  opts.push([REFRESH_MODELS_VAL, '↻ ' + tr('app.model.refreshOpt')]);
+  sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}" ${String(curVal || '') === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  sel.dataset.prev = curVal || '';
+  if (sel._sync) sel._sync();
+}
+function modelSourceTip(ag) {
+  const srcKey = 'app.model.src.' + ((ag && ag.modelSource) || 'fallback');
+  const src = i18n.has(srcKey) ? tr(srcKey) : ((ag && ag.modelSource) || '');
+  const n = (ag && ag.models && ag.models.length) || 0;
+  const when = ag && ag.modelsUpdatedAt ? ' · ' + ago(ag.modelsUpdatedAt) : '';
+  return tr('app.model.refreshTip', { n, src, when });
+}
+async function refreshModelsUI(agentKey, btn) {
+  if (btn) btn.classList.add('spin');
+  try {
+    const r = await api('/api/models/refresh', { method: 'POST', body: agentKey ? { agent: agentKey } : {} });
+    if (r && Array.isArray(r.agents) && state.overview) {
+      state.overview.agents = r.agents;
+      if (!$('#composeOverlay').hidden) applyComposeAgent();
+      const ot = state.openTask && state.tasks.get(state.openTask);
+      if (ot && canRedrawStatusline()) $('#statusline').innerHTML = statusLine(ot);
+      const ag = agentKey ? agentDef(agentKey) : null;
+      const total = ag ? (ag.models || []).length : r.agents.reduce((s, a) => s + (a.models || []).length, 0);
+      toast(ag ? tr('app.model.refreshedOne', { agent: ag.label, n: total }) : tr('app.model.refreshedAll', { n: total }), 'ok');
+    }
+  } catch (err) { toast(err.message, true); }
+  finally { if (btn) btn.classList.remove('spin'); }
+}
+async function promptCustomModel(sel, ag, prevVal, prefix = '') {
+  const v = await ui.prompt({
+    title: tr('app.model.customTitle', { agent: (ag && ag.label) || 'AI' }),
+    icon: '🧠',
+    okText: tr('app.model.customOk'),
+    input: { value: prevVal || '', placeholder: tr('app.model.customPh'), hint: tr('app.model.customHint') },
+  });
+  const model = typeof v === 'string' ? v.trim() : '';
+  if (!model) {
+    sel.value = prevVal || '';
+    if (sel._sync) sel._sync();
+    return null;
+  }
+  if (![...sel.options].some(o => o.value === model)) {
+    const o = document.createElement('option');
+    o.value = model;
+    o.textContent = prefix + model;
+    const customOpt = [...sel.options].find(x => x.value === CUSTOM_MODEL_VAL);
+    customOpt ? sel.insertBefore(o, customOpt) : sel.appendChild(o);
+  }
+  sel.value = model;
+  sel.dataset.prev = model;
+  if (sel._sync) sel._sync();
+  return model;
+}
 const curAgent = () => agentDef((state.tasks.get(state.openTask) || {}).agent);
 const agentName = a => (a.key === 'claude' ? 'Claude' : a.label);
 // agent badge: Claude is the default, so only shown when always = true
@@ -617,6 +678,25 @@ function cyclePermMode() {
 // changing the model or permission mode in the bottom bar → save immediately to task state & server
 document.addEventListener('change', async e => {
   const id = e.target && e.target.id;
+  if (id === 'model' || id === 'hoModel') {
+    const sel = e.target;
+    const prev = sel.dataset.prev || '';
+    const ag = agentDef(sel.dataset.agent || state.pickAgent);
+    if (sel.value === REFRESH_MODELS_VAL) {
+      sel.value = prev; if (sel._sync) sel._sync();
+      await refreshModelsUI(ag.key, $('#btnRefreshModels'));
+      if (id === 'hoModel') {
+        fillModelSelect(sel, agentDef(ag.key), prev, t('handoff.defaultModel'));
+      }
+      return;
+    }
+    if (sel.value === CUSTOM_MODEL_VAL) {
+      await promptCustomModel(sel, ag, prev);
+      return;
+    }
+    sel.dataset.prev = sel.value;
+    return;
+  }
   if (id !== 'chatPerm' && id !== 'chatModel') return;
   const t = state.tasks.get(state.openTask);
   if (!t) return;
@@ -634,7 +714,19 @@ document.addEventListener('change', async e => {
     if (chip) { chip.outerHTML = modeChip(perm); const c2 = $('.chat-head .mode-chip'); if (c2) { c2.title = tr('app.perm.nextMsg'); c2.classList.add('flash'); } }
     api(`/api/tasks/${t.id}/config`, { method: 'POST', body: { permissionMode: t.permissionMode } }).catch(err => toast(err.message, true));
   } else if (id === 'chatModel') {
-    t.model = e.target.value || null;
+    const sel = e.target;
+    const prev = t.model || '';
+    if (sel.value === REFRESH_MODELS_VAL) {
+      sel.value = prev; if (sel._sync) sel._sync();
+      await refreshModelsUI(t.agent || 'claude');
+      return;
+    }
+    if (sel.value === CUSTOM_MODEL_VAL) {
+      const picked = await promptCustomModel(sel, agentDef(t.agent), prev, '🧠 ');
+      if (picked === null) return;
+    }
+    t.model = sel.value || null;
+    sel.dataset.prev = sel.value;
     t._cfgAt = Date.now();
     if (state.chatCache && state.chatCache.id === t.id) state.chatCache.t.model = t.model;
     scheduleRender();
@@ -1071,16 +1163,16 @@ $('#filePicker').onchange = e => { addFiles(pickTarget, [...e.target.files]); e.
 
 // ---------- task assignment ----------
 // choosing an agent in the new-task dialog: switch model / permission mode lists, hide Claude-only parts
-let claudeModelOpts = null;
 function applyComposeAgent() {
   const ag = agentDef(state.pickAgent);
   $('#agentPicker').innerHTML = ((state.overview.agents && state.overview.agents.length) ? state.overview.agents : [agentDef('claude')]).map(x => `<button type="button" class="chip agent-chip ${x.key === ag.key ? 'on' : ''}" data-agent="${esc(x.key)}" style="--ac:${esc(x.color)}" ${x.available === false ? 'disabled' : ''} title="${esc(x.available === false ? tr('app.compose.notInstalledTip', { key: x.key }) : (x.version || x.label))}">${esc(x.icon)} ${esc(x.label)}${x.available === false ? ' · ' + tr('app.plugin.notInstalled') : ''}</button>`).join('');
   const msel = $('#model');
   const prevAgent = msel.dataset.agent, prevModel = msel.value;
-  if (!claudeModelOpts) claudeModelOpts = msel.innerHTML;
-  msel.innerHTML = ag.key === 'claude' ? claudeModelOpts : `<option value="">${tr('app.compose.agentDefault')}</option>` + ag.models.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  const keepModel = prevAgent === ag.key && prevModel && prevModel !== CUSTOM_MODEL_VAL && prevModel !== REFRESH_MODELS_VAL ? prevModel : '';
+  fillModelSelect(msel, ag, keepModel, ag.key === 'claude' ? tr('index.compose.modelProject') : tr('app.compose.agentDefault'));
   msel.dataset.agent = ag.key;
-  if (prevAgent === ag.key && prevModel && [...msel.options].some(o => o.value === prevModel)) msel.value = prevModel;
+  const rbtn = $('#btnRefreshModels');
+  if (rbtn) setTip(rbtn, modelSourceTip(ag));
   const psel = $('#permissionMode');
   [...psel.options].forEach(o => { o.hidden = ag.key !== 'claude' && !ag.modes.includes(o.value); });
   if (psel.selectedOptions[0] && psel.selectedOptions[0].hidden) psel.value = ag.modes[0] || '';
@@ -1630,7 +1722,7 @@ function statusLine(t) {
   const outTok = (t.tokens ? (t.tokens.out || 0) : 0) + (lu.out || 0);
   const sel = (id, cur, opts) => `<select id="${id}">${opts.map(([v, l]) => `<option value="${v}" ${String(cur || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   return `
-    ${(() => { const ag = agentDef(t.agent); const ms = [['', tr('app.chat.defaultModel')], ...ag.models.map(([v, l]) => [v, '🧠 ' + l])]; if (t.model && !ms.some(m => m[0] === t.model)) ms.push([t.model, '🧠 ' + t.model]); return sel('chatModel', t.model, ms); })()}
+    ${(() => { const ag = agentDef(t.agent); const ms = [['', tr('app.chat.defaultModel')], ...(ag.models || []).map(([v, l]) => [v, '🧠 ' + l])]; if (t.model && !ms.some(m => m[0] === t.model)) ms.push([t.model, '🧠 ' + t.model]); ms.push([CUSTOM_MODEL_VAL, '✎ ' + tr('app.model.customOpt')]); ms.push([REFRESH_MODELS_VAL, '↻ ' + tr('app.model.refreshOpt')]); return sel('chatModel', t.model, ms); })()}
     ${sel('chatPerm', t.permissionMode, (agentDef(t.agent).modes.length ? agentDef(t.agent).modes : ['']).concat(agentDef(t.agent).modes.includes(t.permissionMode || '') ? [] : [t.permissionMode || '']).map(m => [m, permInfo(m)[0]]))}
     <span class="ctx" title="${tr('app.chat.ctxTip')}">${tr('app.chat.ctx', { used: fmtTok(ctx), win: fmtTok(win) })} <span class="meter ${meterCls(pct)}"><i style="width:${Math.max(1, pct)}%"></i></span></span>
     <span title="${esc(tr('app.chat.tokTip') + (crTok ? ` · Cache: ${fmtTok(crTok)}` : ''))}">↑${fmtTok(inTok + crTok)} ↓${fmtTok(outTok)}</span>
@@ -2085,6 +2177,11 @@ function connectStream() {
       state.tasks.delete(msg.id);
       if (state.openTask === msg.id) closeChat();
       scheduleRender();
+    } else if (msg.type === 'agents-updated' && Array.isArray(msg.agents)) {
+      if (state.overview) state.overview.agents = msg.agents;
+      if (!$('#composeOverlay').hidden) applyComposeAgent();
+      const ot = state.openTask && state.tasks.get(state.openTask);
+      if (ot && canRedrawStatusline()) $('#statusline').innerHTML = statusLine(ot);
     } else if (msg.type === 'sessions-updated') {
       if (state.tab === 'sessions') renderSessions(true);
       loadMachineCost();
@@ -2367,7 +2464,7 @@ function openCleanup() {
 }
 
 // ---------- events ----------
-const CLICK_SEL = '[data-star],[data-hide],[data-restore],[data-path],[data-tab],[data-task],[data-compose],[data-close],[data-pick],[data-pplug],[data-useplugin],[data-closechat],[data-stop],[data-term],[data-del],[data-terminal],[data-opensess],[data-forksess],[data-termsess],[data-metric],[data-theme-set],[data-pickfile],[data-rmatt],[data-cleanup],[data-quick],[data-editws],[data-sesspick],[data-sessclear],[data-sessdel],[data-sessdel1],[data-railtoggle],[data-udays],[data-uview],[data-newpill],[data-runlist],[data-agent],[data-skillpick],[data-skillrole],[data-openfile],[data-renchat],[data-copylink],[data-bigedit],[data-bg],[data-home],[data-sessren],[data-sessproj],[data-qopt],[data-qquick],[data-qsend],[data-qfill],[data-qtoggle]';
+const CLICK_SEL = '[data-star],[data-hide],[data-restore],[data-path],[data-tab],[data-task],[data-compose],[data-close],[data-pick],[data-pplug],[data-useplugin],[data-closechat],[data-stop],[data-term],[data-del],[data-terminal],[data-opensess],[data-forksess],[data-termsess],[data-metric],[data-theme-set],[data-pickfile],[data-rmatt],[data-cleanup],[data-quick],[data-editws],[data-sesspick],[data-sessclear],[data-sessdel],[data-sessdel1],[data-railtoggle],[data-udays],[data-uview],[data-newpill],[data-runlist],[data-agent],[data-skillpick],[data-skillrole],[data-openfile],[data-renchat],[data-copylink],[data-bigedit],[data-bg],[data-home],[data-sessren],[data-sessproj],[data-qopt],[data-qquick],[data-qsend],[data-qfill],[data-qtoggle],[data-refreshmodels]';
 document.addEventListener('click', async e => {
   const el = e.target.closest(CLICK_SEL);
   if (!el) { if (e.target.id === 'composeOverlay') closeCompose(); return; }
@@ -2445,6 +2542,7 @@ document.addEventListener('click', async e => {
     if (d.openfile) { e.preventDefault(); return openFileLink(d.openfile); }
     if (d.skillpick !== undefined) return pickSkill(d.skillpick);
     if (d.skillrole !== undefined) { state.skillRole = d.skillrole; localStorage.setItem('hub-skill-role', d.skillrole); return renderSkillPicker(); }
+    if (d.refreshmodels !== undefined) { e.preventDefault(); e.stopPropagation(); return refreshModelsUI(state.pickAgent || '', el); }
     if (d.agent) { state.pickAgent = d.agent; localStorage.setItem('hub-agent', d.agent); return applyComposeAgent(); }
     if (d.newpill !== undefined) { const tl = $('#timeline'); tl.scrollTo({ top: tl.scrollHeight, behavior: 'smooth' }); state.unseenEv = 0; return showNewPill(); }
     if (d.runlist !== undefined) return runningMenu(el);

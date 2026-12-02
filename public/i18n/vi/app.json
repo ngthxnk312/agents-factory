@@ -540,5 +540,22 @@
   "app.approve.planEdits": "✓ Duyệt kế hoạch & Cho phép sửa file (⏵ accept edits)",
   "app.approve.planEditsDesc": "Chuyển sang chế độ Accept edits và bắt đầu triển khai kế hoạch",
   "app.approve.planApproveMsg": "Đã duyệt kế hoạch. Hãy bắt đầu triển khai theo kế hoạch trên.",
-  "app.approve.actionTitle": "Cần anh duyệt thực hiện"
+  "app.approve.actionTitle": "Cần anh duyệt thực hiện",
+  "app.model.customOpt": "Nhập model tuỳ chỉnh…",
+  "app.model.refreshOpt": "Tải lại danh sách model từ AI",
+  "app.model.customTitle": "Nhập mã model cho {agent}",
+  "app.model.customOk": "Dùng model này",
+  "app.model.customPh": "VD: gpt-5.4, claude-opus-4-6, gemini-3.1-pro-preview…",
+  "app.model.customHint": "Hữu ích khi nhà cung cấp vừa ra model mới chưa kịp xuất hiện trong danh sách tự động.",
+  "app.model.refreshedOne": "Đã tải {n} model mới nhất từ {agent}",
+  "app.model.refreshedAll": "Đã cập nhật tổng cộng {n} model từ các AI CLI",
+  "app.model.refreshTip": "Tải lại model từ AI CLI ({n} model · {src}{when})",
+  "app.model.src.cli": "từ CLI",
+  "app.model.src.rpc": "từ app-server RPC",
+  "app.model.src.bundle": "từ gói CLI đã cài",
+  "app.model.src.cache": "từ cache cục bộ",
+  "app.model.src.observed": "tự học từ phiên thực tế",
+  "app.model.src.aliases": "alias tự cập nhật",
+  "app.model.src.config": "từ hub.config.json",
+  "app.model.src.fallback": "mặc định"
 }

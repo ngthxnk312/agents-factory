@@ -89,6 +89,8 @@ Danh sách đầy đủ và cách thêm skill mới: xem [skills/README.md](skil
 | Gemini CLI (`gemini`) | `gemini --output-format stream-json`, `--resume` | theo tài liệu CLI, chưa chạy thử |
 | Tuỳ ý | CLI bất kỳ khai báo trong `hub.config.json` (chỗ trống `{prompt}`, `{session}`) | hiện nguyên văn chữ in ra |
 
+Danh sách model được **tự động nạp từ từng CLI** (`agy models`, `codex app-server` `model/list`, gói `@google/gemini-cli` đã cài, alias tự cập nhật + model học từ phiên thực tế của Claude Code, và tuỳ chọn `modelsCmd` cho agent tuỳ ý), lưu cache tại `data/models-cache.json`, tự làm mới mỗi 6 giờ hoặc bấm nút **↻** / gõ `/model refresh`. Anh cũng có thể nhập trực tiếp mã model mới bất kỳ qua mục **Nhập model tuỳ chỉnh…** hoặc lệnh `/model <mã-model>`.
+
 ## Cấu hình
 
 Cấu hình riêng của từng máy nằm trong `hub.config.json`. File này được `install.sh` tạo từ `hub.config.example.json`. Gồm: tên và avatar hiển thị, cổng, thư mục dữ liệu, thư mục cấu hình Claude, lệnh mở terminal, thư mục skill thêm, lệnh và model của từng agent.

@@ -97,9 +97,23 @@ async function runHubCommand(text) {
     }
     case 'model': {
       const sel = $('#chatModel');
-      const v = arg.trim().toLowerCase();
-      const opt = [...sel.options].find(o => o.value === v || (v === 'default' && o.value === ''));
-      if (!opt) { toast(t('slash.toast.badModel', { list: [...sel.options].map(o => o.value || 'default').join(', ') }), true); return 'keep'; }
+      const raw = arg.trim();
+      const v = raw.toLowerCase();
+      if (!raw) {
+        const list = [...sel.options].filter(o => o.value !== '__custom__' && o.value !== '__refresh__').map(o => o.value || 'default').join(', ');
+        toast(t('slash.toast.modelList', { list }), 'info');
+        return 'keep';
+      }
+      if (v === 'refresh') { await refreshModelsUI(task.agent || 'claude'); break; }
+      let opt = [...sel.options].find(o => o.value.toLowerCase() === v || (v === 'default' && o.value === ''));
+      if (!opt) {
+        // Allow switching to any brand-new model ID even before the CLI catalog updates
+        opt = document.createElement('option');
+        opt.value = raw;
+        opt.textContent = '🧠 ' + raw;
+        const customOpt = [...sel.options].find(x => x.value === '__custom__');
+        customOpt ? sel.insertBefore(opt, customOpt) : sel.appendChild(opt);
+      }
       sel.value = opt.value; sel.dispatchEvent(new Event('change', { bubbles: true }));
       toast(t('slash.toast.modelSet', { model: opt.textContent.replace(/^\S+\s/, '') }), 'ok'); break;
     }

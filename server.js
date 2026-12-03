@@ -10,7 +10,7 @@ const crypto = require('crypto');
 const readline = require('readline');
 const { spawn, execFile } = require('child_process');
 
-const { buildAgents } = require('./agents');
+const { buildAgents, discoverAgentModels, mergeModels, formatModelLabel } = require('./agents');
 
 const HOME = os.homedir();
 // Per-machine config: hub.config.json (copied from hub.config.example.json). Environment variables take precedence.
@@ -87,7 +87,7 @@ const modelFamily = m => {
   if (s.includes('sonnet')) return 'Sonnet';
   if (s.includes('haiku')) return 'Haiku';
   if (s.includes('fable')) return 'Fable';
-  if (s.includes('gemini') || s.includes('argon') || s.includes('agy') || s.includes('antigravity')) return 'Gemini';
+  if (s.includes('gemini') || s.includes('argon') || s.includes('neon') || s.includes('carbon') || s.includes('hydrogen') || s.includes('orchestrator') || s.includes('gemma') || s.includes('agy') || s.includes('antigravity')) return 'Gemini';
   if (s.includes('gpt') || s.includes('codex') || /^o[134]/.test(s)) return 'Codex';
   return 'Other';
 };
@@ -614,33 +614,109 @@ function pluginCatalog() {
   return out.sort((a, b) => (b.userEnabled - a.userEnabled) || (b.installed - a.installed) || a.key.localeCompare(b.key));
 }
 
+// ---------- Dynamic model discovery & cache (per-agent live CLI/RPC/bundle + runtime observed) ----------
+const MODELS_CACHE_FILE = path.join(DATA, 'models-cache.json');
+const modelsCache = readJSON(MODELS_CACHE_FILE, {}) || {};
+const modelsMeta = {}; // key -> { source, updatedAt }
+let saveModelsTimer = null;
+const saveModelsCache = () => { clearTimeout(saveModelsTimer); saveModelsTimer = setTimeout(() => writeJSON(MODELS_CACHE_FILE, modelsCache), 400); };
+
+// Filter out UI display labels / synthetic strings so only real CLI model IDs are auto-learned
+function isValidModelId(id) {
+  const s = String(id || '').trim();
+  if (!s || s.length > 90 || /\s/.test(s) || /^<.*>$/.test(s)) return false;
+  if (/^(claude|antigravity|codex|gemini|other|default)$/i.test(s)) return false;
+  return /^[a-z0-9][a-z0-9._:/[\]-]+$/i.test(s);
+}
+function applyAgentModels(a) {
+  if (!a) return;
+  if (a.modelsStatic) {
+    a.models = mergeModels(a.configModels);
+    modelsMeta[a.key] = { source: 'config', updatedAt: null };
+    return;
+  }
+  const c = modelsCache[a.key] || {};
+  const live = Array.isArray(c.models) ? c.models : [];
+  const obs = Array.isArray(c.observed) ? c.observed : [];
+  const base = a.key === 'claude' ? a.models : [];
+  // Live discovered models first, then observed models, then any extra models pinned in hub.config.json
+  const merged = mergeModels(live, obs, a.configModels, base);
+  if (merged.length) a.models = merged;
+  modelsMeta[a.key] = {
+    source: live.length ? (c.source || 'cache') : (obs.length ? 'observed' : (a.configModels && a.configModels.length ? 'config' : 'fallback')),
+    updatedAt: c.updatedAt || null,
+  };
+}
+for (const a of Object.values(AGENTS)) applyAgentModels(a);
+
+function learnAgentModel(agentKey, modelId) {
+  const a = AGENTS[agentKey];
+  if (!a || a.modelsStatic || !isValidModelId(modelId)) return;
+  const id = String(modelId).trim();
+  const c = (modelsCache[agentKey] = modelsCache[agentKey] || { models: [], observed: [] });
+  c.observed = Array.isArray(c.observed) ? c.observed : [];
+  if (c.observed.includes(id)) return;
+  c.observed.unshift(id);
+  if (c.observed.length > 30) c.observed.length = 30;
+  const before = JSON.stringify(a.models);
+  applyAgentModels(a);
+  saveModelsCache();
+  if (JSON.stringify(a.models) !== before) broadcast({ type: 'agents-updated', agents: agentList() });
+}
+
+const modelRefreshInFlight = new Map();
+async function refreshOneAgentModels(a) {
+  if (!a || a.modelsStatic) return false;
+  if (modelRefreshInFlight.has(a.key)) return modelRefreshInFlight.get(a.key);
+  const p = (async () => {
+    const c = modelsCache[a.key] || {};
+    const res = await discoverAgentModels(a, {
+      bin: expandHome(a.bin), home: HOME, claudeDir: CLAUDE_DIR, codexDir: CODEX_DIR, geminiDir: GEMINI_DIR, agyDir: AGY_DIR,
+      observed: Array.isArray(c.observed) ? c.observed : [],
+    });
+    if (!res || !res.models || !res.models.length) return false;
+    const prev = JSON.stringify(a.models);
+    modelsCache[a.key] = {
+      models: res.models,
+      source: res.source || 'cli',
+      updatedAt: Date.now(),
+      observed: Array.isArray(c.observed) ? c.observed : [],
+    };
+    applyAgentModels(a);
+    saveModelsCache();
+    return JSON.stringify(a.models) !== prev;
+  })().finally(() => modelRefreshInFlight.delete(a.key));
+  modelRefreshInFlight.set(a.key, p);
+  return p;
+}
+async function refreshAgentModels(keys) {
+  const list = (keys && keys.length ? keys.map(k => AGENTS[k]) : Object.values(AGENTS))
+    .filter(a => a && (!agentInfo[a.key] || agentInfo[a.key].available !== false));
+  const results = await Promise.all(list.map(refreshOneAgentModels));
+  if (results.some(Boolean)) broadcast({ type: 'agents-updated', agents: agentList() });
+  return agentList();
+}
+
 let claudeVersion = '', claudeMissing = false;
 execFile(CLAUDE_BIN, ['--version'], (e, out) => { claudeMissing = !!e; claudeVersion = e ? '' : out.trim(); });
-// detect which agents are installed (and their versions)
+// detect which agents are installed (and their versions), then refresh their live model catalogs
 const agentInfo = {};
 for (const a of Object.values(AGENTS)) {
   execFile(expandHome(a.bin), ['--version'], { timeout: 15000 }, (e, out, err) => {
     agentInfo[a.key] = e && e.code === 'ENOENT' ? { available: false } : { available: true, version: String(out || err || '').trim().split('\n')[0].slice(0, 60) };
-    if (a.key === 'agy' && agentInfo[a.key].available && !(CFG.agents && CFG.agents.agy && CFG.agents.agy.models)) {
-      execFile(expandHome(a.bin), ['models'], { timeout: 15000 }, (me, mout) => {
-        if (me || !mout) return;
-        const clean = String(mout).replace(/\x1b\[[0-9;]*[a-zA-Z]|\r[^\n]*\r/g, '');
-        const parsed = [];
-        for (const line of clean.split('\n')) {
-          const m = line.trim().match(/^([a-z0-9][a-z0-9._-]+)\s{2,}(.+)$/i);
-          if (m) parsed.push([m[1].trim(), m[2].trim()]);
-        }
-        if (parsed.length) a.models = parsed;
-      });
-    }
+    if (agentInfo[a.key].available) refreshAgentModels([a.key]).catch(() => {});
   });
 }
+// Periodically refresh live model catalogs so newly released models show up without restarting the Hub
+setInterval(() => refreshAgentModels().catch(() => {}), 6 * 3600 * 1000);
 const defaultAgentKey = () => {
   if (agentInfo.claude && agentInfo.claude.available) return 'claude';
   const first = Object.values(AGENTS).find(a => agentInfo[a.key] && agentInfo[a.key].available);
   return first ? first.key : 'claude';
 };
 const agentList = () => Object.values(AGENTS).map(a => ({ key: a.key, label: a.label, icon: a.icon, color: a.color, models: a.models, modes: a.modes, custom: !!a.custom,
+  modelSource: (modelsMeta[a.key] && modelsMeta[a.key].source) || 'fallback',
+  modelsUpdatedAt: (modelsMeta[a.key] && modelsMeta[a.key].updatedAt) || null,
   available: agentInfo[a.key] ? agentInfo[a.key].available : null, version: agentInfo[a.key] && agentInfo[a.key].version }));
 
 function curLimit() {
@@ -714,6 +790,7 @@ function recordUsage(s, idKey, add, model, ts) {
     if (s.recentIds.length > 60) s.recentIds.shift();
   }
   for (const k of ['in', 'out', 'cr', 'cw']) s.tokens[k] = (s.tokens[k] || 0) + (add[k] || 0);
+  if (model) learnAgentModel(s.agent, model);
   const fam = modelFamily(model || s.agent);
   if (add.out) s.models[fam] = (s.models[fam] || 0) + add.out;
   if (ts) {
@@ -1524,6 +1601,7 @@ function handleLine(t, line) {
   }
   if (m.type === 'system' && m.subtype === 'init') {
     noteSessionChange(t, m.session_id);
+    if (m.model) learnAgentModel('claude', m.model);
     updateTask(t, { sessionId: m.session_id, activeModel: m.model });
     if (Array.isArray(m.slash_commands) && m.slash_commands.length) { slashByProject[t.projectPath] = m.slash_commands; slashByProject[''] = m.slash_commands; writeJSON(SLASH_FILE, slashByProject); }
     // the CLI emits init every turn; only show it again when model / MCP / permissions change
@@ -1796,6 +1874,7 @@ function deliverOneShot(t, msg) {
   const h = {
     session(id, model, extra = {}) {
       const resolvedModel = model || t.model || (t.agent === 'agy' && agyMetaMap().defaultModel) || a.label;
+      if (model) learnAgentModel(t.agent, model);
       if (id && id !== t.sessionId) { noteSessionChange(t, id); updateTask(t, { sessionId: id, activeModel: resolvedModel }); }
       else if (resolvedModel && resolvedModel !== t.activeModel) updateTask(t, { activeModel: resolvedModel });
       if (t.agent === 'agy' && id) {
@@ -2529,6 +2608,11 @@ const server = http.createServer(async (req, res) => {
       const m = await bgFresh(5000);
       // sessions whose file was deleted cannot be live-viewed
       return send(res, 200, Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { ...v, hasFile: !!findSession(k) }])));
+    }
+    if (p === '/api/models/refresh' && req.method === 'POST') {
+      const b = await body(req).catch(() => ({}));
+      const agents = await refreshAgentModels(b && b.agent ? [b.agent] : null);
+      return send(res, 200, { agents });
     }
     if (p === '/api/skills') {
       const proj = url.searchParams.get('project') || '';

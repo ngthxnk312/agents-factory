@@ -383,7 +383,7 @@ function render() {
 }
 
 // ---------- agents (Claude / Antigravity / Codex / Gemini / custom) ----------
-const agentDef = k => ((state.overview && state.overview.agents) || []).find(a => a.key === (k || 'claude')) || { key: k || 'claude', label: k === 'claude' || !k ? 'Claude Code' : k, icon: '✦', color: '#d97757', models: [['opus', 'Opus'], ['opus[1m]', 'Opus 1M'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku']], modes: ['', 'acceptEdits', 'plan', 'auto', 'bypassPermissions'] };
+const agentDef = k => ((state.overview && state.overview.agents) || []).find(a => a.key === (k || 'claude')) || { key: k || 'claude', label: k === 'claude' || !k ? 'Claude Code' : k, icon: '✦', color: '#d97757', models: [['opus', 'Opus'], ['opus[1m]', 'Opus 1M'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku'], ['fable', 'Fable']], modes: ['', 'acceptEdits', 'plan', 'auto', 'bypassPermissions'] };
 const CUSTOM_MODEL_VAL = '__custom__';
 const REFRESH_MODELS_VAL = '__refresh__';
 function fillModelSelect(sel, ag, curVal, defaultLabel, prefix = '') {

@@ -80,7 +80,7 @@ See [skills/README.md](skills/README.md) for the full list and how to add one.
 | Gemini CLI (`gemini`) | `gemini --output-format stream-json`, `--resume` | per CLI docs, untested |
 | Custom | any CLI declared in `hub.config.json` (`{prompt}`, `{session}` placeholders) | plain-text output |
 
-Models are **auto-discovered** from each installed CLI (`agy models`, `codex app-server` `model/list`, `@google/gemini-cli` bundle, Claude Code rolling aliases + models observed from sessions/config, and optional `modelsCmd` for custom agents), cached in `data/models-cache.json`, refreshed automatically every 6 hours or via **↻** / `/model refresh`. You can also type any brand-new model ID via **Enter custom model…** or `/model <id>`.
+Models are **auto-discovered** from each installed CLI (`agy models`, `codex app-server` `model/list`, `@google/gemini-cli` bundle, Claude Code model catalog read from the installed build — rolling aliases with the model each resolves to, plus every concrete model offered by `/model` — and models observed from sessions/config, and optional `modelsCmd` for custom agents), cached in `data/models-cache.json`, refreshed automatically every 6 hours or via **↻** / `/model refresh`. You can also type any brand-new model ID via **Enter custom model…** or `/model <id>`.
 
 ## Configuration
 

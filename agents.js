@@ -34,7 +34,7 @@ function formatModelLabel(id) {
     .replace(/^gemma-/i, 'Gemma ');
   // Convert hyphenated version pairs in Claude IDs (e.g. "opus-4-6" -> "opus 4.6", drop trailing 8-digit dates in display? Keep short date if needed)
   out = out.replace(/\b(\d+)-(\d+)\b(?!-\d{2}\b)/g, '$1.$2');
-  const words = out.split(/[-_]+/).filter(Boolean).map(w => {
+  const words = out.split(/[-_\s]+/).filter(Boolean).map(w => {
     const lw = w.toLowerCase();
     if (/^gpt$/i.test(w)) return 'GPT';
     if (/^oss$/i.test(w)) return 'OSS';
@@ -198,21 +198,93 @@ function discoverGeminiBundle(bin, geminiDir) {
   return models.length ? { models: mergeModels([['auto', 'Auto']], models), source: 'config' } : null;
 }
 
+// Read Claude Code's own model catalog from its installed build (native binary or npm cli.js).
+// The build embeds: latest_per_family:{opus:"claude-opus-5-5",...} (what each rolling alias resolves to),
+// {id:"claude-…",family:"…",display_name:"…"} records (labels) and the model picker state (model_selector_state →
+// thinking_by_model ids = the concrete models offered in /model). Streamed in chunks, memoised per file version.
+const CLAUDE_FAMILY_ORDER = ['opus', 'sonnet', 'haiku', 'fable'];
+const claudeCatalogMemo = new Map(); // `${realPath}:${size}:${mtimeMs}` -> catalog | null
+function scanClaudeBuild(file) {
+  return new Promise(resolve => {
+    const latest = {}, labels = {}, picker = new Set(), main = new Set();
+    const OVERLAP = 64 * 1024;
+    let tail = '';
+    const scan = text => {
+      for (const m of text.matchAll(/latest_per_family:\{([^}]{1,400})\}/g))
+        for (const p of m[1].matchAll(/([a-z]+):"(claude-[a-z0-9-]+)"/g)) latest[p[1]] = p[2];
+      for (const m of text.matchAll(/\{id:"(claude-[a-z0-9-]+)",family:"([a-z]+)",display_name:"([^"]{1,40})"/g)) labels[m[1]] = m[3];
+      for (const m of text.matchAll(/\{id:"(claude-[a-z0-9-]+)",name:"[^"]{1,40}",short_name:"[^"]{1,20}",description:"[^"]{0,120}",section:"main"/g)) main.add(m[1]);
+      for (const m of text.matchAll(/model_selector_state:\[\{id:"cc",model:"[^"]+",thinking:\{[^}]*\},thinking_by_model:\[((?:\{id:"[^"]+",thinking:\{[^}]*\}\},?){1,40})/g))
+        for (const p of m[1].matchAll(/\{id:"(claude-[a-z0-9-]+)"/g)) picker.add(p[1]);
+    };
+    const stream = fs.createReadStream(file, { highWaterMark: 8 * 1024 * 1024 });
+    stream.on('data', chunk => {
+      const text = tail + chunk.toString('latin1');
+      scan(text);
+      tail = text.slice(-OVERLAP);
+    });
+    stream.on('error', () => resolve(null));
+    stream.on('end', () => resolve(Object.keys(latest).length || picker.size ? { latest, labels, picker: [...picker], main: [...main] } : null));
+  });
+}
+async function readClaudeCatalog(bin) {
+  const real = resolveBinPath(bin);
+  if (!real) return null;
+  let st;
+  try { st = fs.statSync(real); } catch { return null; }
+  const key = `${real}:${st.size}:${st.mtimeMs}`;
+  if (!claudeCatalogMemo.has(key)) {
+    claudeCatalogMemo.clear(); // only the current build matters
+    claudeCatalogMemo.set(key, await scanClaudeBuild(real));
+  }
+  return claudeCatalogMemo.get(key);
+}
+// Newest version first: "claude-opus-5-5" > "claude-opus-5" > "claude-opus-4-8"
+const claudeVersionOf = id => (String(id).match(/-(\d+(?:-\d+)?)(?:-\d{8})?$/) || [, '0'])[1].split('-').map(Number);
+const byClaudeVersionDesc = (a, b) => {
+  const va = claudeVersionOf(a), vb = claudeVersionOf(b);
+  return (vb[0] - va[0]) || ((vb[1] || 0) - (va[1] || 0));
+};
+function claudeModelsFromCatalog(cat) {
+  const label = id => cat.labels[id] || formatModelLabel(id);
+  const fams = [...CLAUDE_FAMILY_ORDER.filter(f => cat.latest[f]), ...Object.keys(cat.latest).filter(f => !CLAUDE_FAMILY_ORDER.includes(f))];
+  const aliases = [];
+  for (const f of fams) {
+    const name = f[0].toUpperCase() + f.slice(1);
+    aliases.push([f, `${name} · latest (${label(cat.latest[f])})`]);
+    if (f === 'opus') aliases.push(['opus[1m]', `Opus 1M · latest (${label(cat.latest[f])})`]);
+  }
+  const famRank = id => { const i = CLAUDE_FAMILY_ORDER.findIndex(f => id.includes(`-${f}-`) || id.endsWith(`-${f}`)); return i < 0 ? 99 : i; };
+  const concrete = [...new Set([...cat.main, ...cat.picker])]
+    .sort((a, b) => (famRank(a) - famRank(b)) || byClaudeVersionDesc(a, b))
+    .map(id => [id, label(id)]);
+  return mergeModels(aliases, concrete);
+}
+
 const ADAPTERS = {
   claude: {
     label: 'Claude Code', icon: '✦', color: '#d97757', bin: 'claude', builtin: true,
-    // Official rolling aliases always resolve to the newest release in Claude Code; concrete IDs are merged dynamically
-    models: [['opus', 'Opus'], ['opus[1m]', 'Opus 1M'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku']],
+    // Rolling aliases always resolve to the newest release; the live list (aliases + concrete IDs offered by /model)
+    // is read from the installed Claude Code build, so a CLI upgrade brings new models without touching this file.
+    models: [['opus', 'Opus'], ['opus[1m]', 'Opus 1M'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku'], ['fable', 'Fable']],
     modes: ['', 'acceptEdits', 'plan', 'auto', 'bypassPermissions'],
     async discover(ctx = {}) {
-      const aliases = [['opus', 'Opus'], ['opus[1m]', 'Opus 1M'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku']];
       const extra = [];
       const uSettings = ctx.claudeDir ? readJsonSafe(path.join(ctx.claudeDir, 'settings.json')) : null;
       if (uSettings && typeof uSettings.model === 'string' && uSettings.model.trim()) extra.push(uSettings.model.trim());
       const cJson = ctx.home ? readJsonSafe(path.join(ctx.home, '.claude.json')) : null;
       if (cJson && typeof cJson.model === 'string' && cJson.model.trim()) extra.push(cJson.model.trim());
       const obs = (ctx.observed || []).filter(id => /^(claude-|opus|sonnet|haiku|fable)/i.test(id));
-      const merged = mergeModels(aliases, extra, obs);
+      const cat = await readClaudeCatalog(ctx.bin || 'claude').catch(() => null);
+      if (cat) {
+        const live = claudeModelsFromCatalog(cat);
+        const withLabels = ids => ids.map(id => {
+          const base = id.replace(/\[1m\]$/i, ''), suffix = base === id ? '' : ' 1M';
+          return [id, cat.labels[base] ? cat.labels[base] + suffix : formatModelLabel(id)];
+        });
+        return { models: mergeModels(live, withLabels(extra), withLabels(obs)), source: 'bundle' };
+      }
+      const merged = mergeModels(ADAPTERS.claude.models, extra, obs);
       return { models: merged, source: obs.length || extra.length ? 'observed' : 'aliases' };
     },
     resumeCmd: t => (t.sessionId ? `claude --resume ${t.sessionId}` : 'claude'),

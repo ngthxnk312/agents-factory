@@ -46,6 +46,7 @@
   "slash.toast.terminalOpened": "🖥 Đã mở terminal",
   "slash.toast.renamed": "Đã đổi tên",
   "slash.toast.badModel": "Model không hợp lệ. Dùng: {list}",
+  "slash.toast.modelList": "Model hiện có: {list} (hoặc /model refresh để tải lại, /model <tên-bất-kỳ>)",
   "slash.toast.modelSet": "Model → {model} · áp dụng từ tin nhắn tiếp theo",
   "slash.hub.clear": "Xoá context, agent bắt đầu phiên mới — vẫn trong chat này"
 }

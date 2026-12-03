@@ -38,6 +38,7 @@
   "index.compose.dropHint": "📎 Kéo thả / dán (Ctrl+V) file, ảnh chụp màn hình vào đây",
   "index.compose.pickFile": "Chọn file…",
   "index.compose.model": "Model",
+  "index.compose.refreshModelsTip": "Tải lại danh sách model mới nhất từ AI CLI",
   "index.compose.modelProject": "Theo cấu hình project",
   "index.compose.modelOpus1m": "Opus 1M context",
   "index.compose.modelHaiku": "Haiku (nhanh, rẻ)",

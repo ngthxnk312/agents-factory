@@ -37,11 +37,10 @@ function handoffDialog(task) {
     $w('.modal-foot .primary').textContent = (same ? '↺ ' : '⇄ ') + t(same ? 'handoff.submitClear' : 'handoff.submit');
     const ag = agentDef(st.agent);
     const prevAgent = $w('#hoModel').dataset.agent, prevModel = $w('#hoModel').value, prevMode = $w('#hoMode').value;
-    $w('#hoModel').innerHTML = `<option value="">${esc(t('handoff.defaultModel'))}</option>` + (ag.models || []).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+    const wantModel = prevAgent === st.agent && prevModel && prevModel !== CUSTOM_MODEL_VAL && prevModel !== REFRESH_MODELS_VAL ? prevModel : (same && task.model ? task.model : '');
+    fillModelSelect($w('#hoModel'), ag, wantModel, t('handoff.defaultModel'));
     $w('#hoModel').dataset.agent = st.agent;
     const modes = ag.modes && ag.modes.length ? ag.modes : [''];
-    if (prevAgent === st.agent && prevModel && [...$w('#hoModel').options].some(o => o.value === prevModel)) $w('#hoModel').value = prevModel;
-    else if (same && task.model) $w('#hoModel').value = task.model;
     const wantMode = prevAgent === st.agent && modes.includes(prevMode) ? prevMode : (task.permissionMode || '');
     $w('#hoMode').innerHTML = modes.map(m => `<option value="${esc(m)}" ${m === wantMode ? 'selected' : ''}>${esc(permInfo(m)[0])}</option>`).join('');
     for (const s of wrap.querySelectorAll('select')) if (s._sync) s._sync();

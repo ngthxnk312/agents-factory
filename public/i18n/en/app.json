@@ -553,6 +553,7 @@
   "app.model.src.cli": "live CLI",
   "app.model.src.rpc": "app-server RPC",
   "app.model.src.bundle": "installed CLI bundle",
+  "app.model.src.scan": "installed CLI scan (fallback)",
   "app.model.src.cache": "local cache",
   "app.model.src.observed": "learned from sessions",
   "app.model.src.aliases": "rolling aliases",

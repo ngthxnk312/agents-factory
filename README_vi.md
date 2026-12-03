@@ -89,7 +89,7 @@ Danh sách đầy đủ và cách thêm skill mới: xem [skills/README.md](skil
 | Gemini CLI (`gemini`) | `gemini --output-format stream-json`, `--resume` | theo tài liệu CLI, chưa chạy thử |
 | Tuỳ ý | CLI bất kỳ khai báo trong `hub.config.json` (chỗ trống `{prompt}`, `{session}`) | hiện nguyên văn chữ in ra |
 
-Danh sách model được **tự động nạp từ từng CLI** (`agy models`, `codex app-server` `model/list`, gói `@google/gemini-cli` đã cài, danh mục model đọc từ bản Claude Code đã cài — alias kèm model mà alias đang trỏ tới, và mọi model cụ thể có trong `/model` — cộng model học từ phiên thực tế, và tuỳ chọn `modelsCmd` cho agent tuỳ ý), lưu cache tại `data/models-cache.json`, tự làm mới mỗi 6 giờ hoặc bấm nút **↻** / gõ `/model refresh`. Anh cũng có thể nhập trực tiếp mã model mới bất kỳ qua mục **Nhập model tuỳ chỉnh…** hoặc lệnh `/model <mã-model>`.
+Danh sách model được **tự động nạp từ từng CLI** (`agy models`, `codex app-server` `model/list`, gói `@google/gemini-cli` đã cài, danh mục model đọc từ bản Claude Code đã cài — alias kèm model mà alias đang trỏ tới, và mọi model cụ thể có trong `/model`, có lớp quét dự phòng nếu bản sau đổi định dạng nội bộ — cộng model học từ phiên thực tế, và tuỳ chọn `modelsCmd` cho agent tuỳ ý), lưu cache tại `data/models-cache.json`, tự làm mới mỗi 6 giờ hoặc bấm nút **↻** / gõ `/model refresh`. Anh cũng có thể nhập trực tiếp mã model mới bất kỳ qua mục **Nhập model tuỳ chỉnh…** hoặc lệnh `/model <mã-model>`.
 
 ## Cấu hình
 

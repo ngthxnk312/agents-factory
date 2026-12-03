@@ -46,7 +46,7 @@ PORT=7499 HUB_DATA=$D node server.js     # separate data dir, real ~/.claude rea
 
 ```
 server.js           HTTP server + everything backend (single file, sections marked with "// ---------- … ----------")
-agents.js           Adapters for non-Claude agents (agy, codex, gemini, custom) — args builder + JSON-line parser
+agents.js           Adapters for non-Claude agents (agy, codex, gemini, custom) — args builder + JSON-line parser; live model discovery for every agent, Claude included
 hub.config.json     Per-machine config (gitignored). Template: hub.config.example.json
 hub-service.sh      Entry point for systemd: restores PATH (pyenv, sdkman, linuxbrew…) then `node server.js`
 install.sh          Creates config, systemd unit (agents-factory.service), .desktop launcher; --uninstall
@@ -101,6 +101,7 @@ Script load order: `icons.js → i18n.js → ui.js → files.js → slash.js →
 - `--resume` fails with "running in the background (<id>)" when a `claude --bg` agent holds the session. The Hub detects this (`BG_RE`) and offers three options: fork, stop-and-move, or attach.
 - The `agy` CLI needs the prompt attached to the flag: `-p=<text>`, not `-p <text>`. In headless mode `agy` auto-denies commands unless it runs with `--mode accept-edits` or `--dangerously-skip-permissions`.
 - Rate-limit percentages belong to the **account** and include other machines. Token counts belong to **this machine**. The UI must never present one as the other.
+- Claude Code has no "list models" command. Its models are read from the installed build (`readClaudeCatalog()` in agents.js): the structured catalog (`latest_per_family`, `display_name` records, `model_selector_state`) first, a loose scan of quoted `claude-<family>-<n>` ids as fallback when a build changes those internal shapes. Never hard-code Claude model IDs; a source of `scan` in the UI means the structured catalog was not found and the patterns may need updating.
 
 ## Security rules
 

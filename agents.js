@@ -202,11 +202,34 @@ function discoverGeminiBundle(bin, geminiDir) {
 // The build embeds: latest_per_family:{opus:"claude-opus-5-5",...} (what each rolling alias resolves to),
 // {id:"claude-…",family:"…",display_name:"…"} records (labels) and the model picker state (model_selector_state →
 // thinking_by_model ids = the concrete models offered in /model). Streamed in chunks, memoised per file version.
+// Those shapes are internal to Claude Code, so a loose scan of every quoted "claude-<family>-<n>[-<n>]" id runs alongside
+// and is used when a future build changes them: newest version per family = alias target, a few newest per family listed.
 const CLAUDE_FAMILY_ORDER = ['opus', 'sonnet', 'haiku', 'fable'];
+// Newest version first: "claude-opus-5-5" > "claude-opus-5" > "claude-opus-4-8"
+const claudeVersionOf = id => (String(id).match(/-(\d+(?:-\d+)?)(?:-\d{8})?$/) || [, '0'])[1].split('-').map(Number);
+const byClaudeVersionDesc = (a, b) => {
+  const va = claudeVersionOf(a), vb = claudeVersionOf(b);
+  return (vb[0] - va[0]) || ((vb[1] || 0) - (va[1] || 0));
+};
 const claudeCatalogMemo = new Map(); // `${realPath}:${size}:${mtimeMs}` -> catalog | null
+const LOOSE_PER_FAMILY = 3;
+// Catalog from loose ids only. Families whose newest major version lags the overall newest by 2+ are retired lines.
+function looseCatalog(loose) {
+  const fams = Object.entries(loose).map(([f, ids]) => [f, [...ids].sort(byClaudeVersionDesc)]);
+  const newestMajor = Math.max(0, ...fams.map(([, ids]) => claudeVersionOf(ids[0])[0]));
+  const latest = {}, picker = [];
+  for (const [f, ids] of fams) {
+    const major = claudeVersionOf(ids[0])[0];
+    if (major < newestMajor - 1) continue;
+    // Only families Claude Code is known to accept as --model aliases get one; any other family lists concrete ids only
+    if (CLAUDE_FAMILY_ORDER.includes(f)) latest[f] = ids[0];
+    picker.push(...ids.filter(id => claudeVersionOf(id)[0] >= major - 1).slice(0, LOOSE_PER_FAMILY));
+  }
+  return picker.length ? { latest, labels: {}, picker, main: [], loose: true } : null;
+}
 function scanClaudeBuild(file) {
   return new Promise(resolve => {
-    const latest = {}, labels = {}, picker = new Set(), main = new Set();
+    const latest = {}, labels = {}, picker = new Set(), main = new Set(), loose = {};
     const OVERLAP = 64 * 1024;
     let tail = '';
     const scan = text => {
@@ -216,6 +239,7 @@ function scanClaudeBuild(file) {
       for (const m of text.matchAll(/\{id:"(claude-[a-z0-9-]+)",name:"[^"]{1,40}",short_name:"[^"]{1,20}",description:"[^"]{0,120}",section:"main"/g)) main.add(m[1]);
       for (const m of text.matchAll(/model_selector_state:\[\{id:"cc",model:"[^"]+",thinking:\{[^}]*\},thinking_by_model:\[((?:\{id:"[^"]+",thinking:\{[^}]*\}\},?){1,40})/g))
         for (const p of m[1].matchAll(/\{id:"(claude-[a-z0-9-]+)"/g)) picker.add(p[1]);
+      for (const m of text.matchAll(/["'`](claude-([a-z]+)-\d{1,2}(?:-\d{1,2})?)["'`]/g)) (loose[m[2]] = loose[m[2]] || new Set()).add(m[1]);
     };
     const stream = fs.createReadStream(file, { highWaterMark: 8 * 1024 * 1024 });
     stream.on('data', chunk => {
@@ -224,7 +248,9 @@ function scanClaudeBuild(file) {
       tail = text.slice(-OVERLAP);
     });
     stream.on('error', () => resolve(null));
-    stream.on('end', () => resolve(Object.keys(latest).length || picker.size ? { latest, labels, picker: [...picker], main: [...main] } : null));
+    stream.on('end', () => resolve(Object.keys(latest).length || picker.size
+      ? { latest, labels, picker: [...picker], main: [...main] }
+      : looseCatalog(loose)));
   });
 }
 async function readClaudeCatalog(bin) {
@@ -239,14 +265,8 @@ async function readClaudeCatalog(bin) {
   }
   return claudeCatalogMemo.get(key);
 }
-// Newest version first: "claude-opus-5-5" > "claude-opus-5" > "claude-opus-4-8"
-const claudeVersionOf = id => (String(id).match(/-(\d+(?:-\d+)?)(?:-\d{8})?$/) || [, '0'])[1].split('-').map(Number);
-const byClaudeVersionDesc = (a, b) => {
-  const va = claudeVersionOf(a), vb = claudeVersionOf(b);
-  return (vb[0] - va[0]) || ((vb[1] || 0) - (va[1] || 0));
-};
 function claudeModelsFromCatalog(cat) {
-  const label = id => cat.labels[id] || formatModelLabel(id);
+  const label = id => cat.labels[id] || formatModelLabel(id).replace(/^Claude /, '');
   const fams = [...CLAUDE_FAMILY_ORDER.filter(f => cat.latest[f]), ...Object.keys(cat.latest).filter(f => !CLAUDE_FAMILY_ORDER.includes(f))];
   const aliases = [];
   for (const f of fams) {
@@ -282,7 +302,7 @@ const ADAPTERS = {
           const base = id.replace(/\[1m\]$/i, ''), suffix = base === id ? '' : ' 1M';
           return [id, cat.labels[base] ? cat.labels[base] + suffix : formatModelLabel(id)];
         });
-        return { models: mergeModels(live, withLabels(extra), withLabels(obs)), source: 'bundle' };
+        return { models: mergeModels(live, withLabels(extra), withLabels(obs)), source: cat.loose ? 'scan' : 'bundle' };
       }
       const merged = mergeModels(ADAPTERS.claude.models, extra, obs);
       return { models: merged, source: obs.length || extra.length ? 'observed' : 'aliases' };

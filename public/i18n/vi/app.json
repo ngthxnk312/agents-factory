@@ -553,6 +553,7 @@
   "app.model.src.cli": "từ CLI",
   "app.model.src.rpc": "từ app-server RPC",
   "app.model.src.bundle": "từ gói CLI đã cài",
+  "app.model.src.scan": "quét gói CLI (dự phòng)",
   "app.model.src.cache": "từ cache cục bộ",
   "app.model.src.observed": "tự học từ phiên thực tế",
   "app.model.src.aliases": "alias tự cập nhật",

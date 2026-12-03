@@ -52,7 +52,7 @@ PORT=7499 HUB_DATA=$D node server.js     # thư mục dữ liệu riêng; đọc
 
 ```
 server.js           Server HTTP + toàn bộ backend (một file, chia mục bằng "// ---------- … ----------")
-agents.js           Adapter cho agent ngoài Claude (agy, codex, gemini, tuỳ ý): dựng tham số + đọc output JSON từng dòng
+agents.js           Adapter cho agent ngoài Claude (agy, codex, gemini, tuỳ ý): dựng tham số + đọc output JSON từng dòng; tự nạp danh sách model cho mọi agent, kể cả Claude
 hub.config.json     Cấu hình theo máy (không đưa lên git). Mẫu: hub.config.example.json
 hub-service.sh      Điểm chạy cho systemd: nạp lại PATH (pyenv, sdkman, linuxbrew…) rồi chạy `node server.js`
 install.sh          Tạo cấu hình, dịch vụ systemd (agents-factory.service), biểu tượng menu; có --uninstall
@@ -120,6 +120,7 @@ data/               Dữ liệu lúc chạy (không đưa lên git): hub.json, t
 - `--resume` báo lỗi "running in the background (<id>)" khi một agent `claude --bg` đang giữ phiên. Hub nhận ra lỗi này (`BG_RE`) và cho 3 lựa chọn: tách nhánh, dừng rồi chuyển vào Hub, hoặc mở bằng terminal.
 - CLI `agy` cần gắn liền nội dung vào cờ: `-p=<nội dung>`, không phải `-p <nội dung>`. Khi chạy không tương tác, `agy` tự từ chối chạy lệnh trừ khi dùng `--mode accept-edits` hoặc `--dangerously-skip-permissions`.
 - % hạn mức là của **tài khoản** (gồm cả các máy khác dùng chung tài khoản); số token là của **máy này**. Giao diện không bao giờ được trình bày cái này như cái kia.
+- Claude Code không có lệnh liệt kê model. Danh sách model đọc từ bản Claude Code đã cài (`readClaudeCatalog()` trong agents.js): ưu tiên danh mục có cấu trúc (`latest_per_family`, bản ghi `display_name`, `model_selector_state`), dự phòng bằng cách quét lỏng các chuỗi `claude-<dòng>-<số>` khi bản mới đổi cấu trúc nội bộ. Không bao giờ hard-code model ID của Claude; nguồn hiện `scan` trên giao diện nghĩa là không thấy danh mục có cấu trúc và có thể cần cập nhật mẫu đọc.
 
 ## Quy tắc bảo mật
 

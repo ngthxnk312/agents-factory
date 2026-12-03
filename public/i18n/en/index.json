@@ -38,6 +38,7 @@
   "index.compose.dropHint": "📎 Drag and drop / paste (Ctrl+V) files or screenshots here",
   "index.compose.pickFile": "Choose files…",
   "index.compose.model": "Model",
+  "index.compose.refreshModelsTip": "Refresh latest models from the AI CLI",
   "index.compose.modelProject": "Project config",
   "index.compose.modelOpus1m": "Opus 1M context",
   "index.compose.modelHaiku": "Haiku (fast, cheap)",

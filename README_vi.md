@@ -142,4 +142,4 @@ MIT — xem chi tiết tại [LICENSE](LICENSE).
   <img src="https://raw.githubusercontent.com/ngthxnk312/agents-factory/traffic/clones.svg" alt="Clone traffic of agents-factory" width="820">
 </picture>
 
-Cập nhật 3 giờ một lần bởi workflow [`traffic-chart`](.github/workflows/traffic-chart.yml). GitHub chỉ giữ số liệu 14 ngày, nên lịch sử được lưu dồn trên nhánh `traffic`.
+Cập nhật mỗi ngày lúc 00:00 UTC bởi workflow [`traffic-chart`](.github/workflows/traffic-chart.yml). GitHub chỉ giữ số liệu 14 ngày, nên lịch sử được lưu dồn trên nhánh `traffic`.

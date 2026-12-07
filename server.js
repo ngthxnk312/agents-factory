@@ -1482,6 +1482,11 @@ function usageReport(days = 30) {
 const TASKS_FILE = path.join(DATA, 'tasks.json');
 const tasks = new Map();
 const BG_RE = /running in the background \(([\w-]+)\)/;
+// ids of the agent's question tool calls (their answers are not errors); always a Set, whatever was loaded from disk
+function questionIds(t) {
+  if (!(t._qIds instanceof Set)) t._qIds = new Set(Array.isArray(t._qIds) ? t._qIds : []);
+  return t._qIds;
+}
 for (const t of readJSON(TASKS_FILE, []) || []) {
   if (['running', 'queued', 'stopping'].includes(t.status)) { t.status = 'stopped'; Object.assign(t, keyedField('note', 'server.task.hubRestarted')); }
   // "session running in background" error from before the Hub restarted → still show the resolution panel
@@ -1510,7 +1515,9 @@ for (const t of readJSON(TASKS_FILE, []) || []) {
 const procs = new Map();   // id -> { child, idleTimer, restartWith }
 const queue = [];          // ids of tasks waiting their turn
 let saveTimer = null;
-const saveTasks = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => writeJSON(TASKS_FILE, [...tasks.values()]), 300); };
+// Sets do not survive JSON (a Set becomes {}): store question ids as an array, rebuild the Set on load (questionIds)
+const serializeTask = t => (t._qIds instanceof Set ? { ...t, _qIds: [...t._qIds] } : t);
+const saveTasks = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => writeJSON(TASKS_FILE, [...tasks.values()].map(serializeTask)), 300); };
 
 const clients = new Set();
 function broadcast(obj) {
@@ -1577,8 +1584,15 @@ function toolResultText(c) {
   return JSON.stringify(c);
 }
 
-// Convert Claude CLI stream-json into compact UI events
+// One bad event must never take the whole Hub down (every running chat dies with it): log it and keep going.
 function handleLine(t, line) {
+  try { handleLineUnsafe(t, line); } catch (e) {
+    console.error(`[${new Date().toISOString()}] handleLine failed for task ${t.id}:`, e && e.stack || e);
+  }
+}
+
+// Convert Claude CLI stream-json into compact UI events
+function handleLineUnsafe(t, line) {
   let m;
   try { m = JSON.parse(line); } catch { return pushEvent(t, { k: 'stderr', text: line }); }
   if (m.type === 'stream_event') {
@@ -1630,7 +1644,7 @@ function handleLine(t, line) {
       if (b.type === 'text' && b.text.trim()) { pushEvent(t, { k: 'text', text: b.text }); updateTask(t, { lastText: b.text.slice(0, 300) }); }
       else if (b.type === 'thinking' && b.thinking) pushEvent(t, { k: 'thinking', text: clip(b.thinking, 4000) });
       else if (b.type === 'tool_use') {
-        if (QUESTION_TOOLS.test(b.name)) { (t._qIds = t._qIds || new Set()).add(b.id); t._qAsked = true; }
+        if (QUESTION_TOOLS.test(b.name)) { questionIds(t).add(b.id); t._qAsked = true; }
         pushEvent(t, { k: 'tool', id: b.id, name: b.name, input: b.input });
         updateTask(t, { lastText: `🔧 ${b.name}`, ...progressPatch(t, b.name, b.input) });
       }
@@ -1641,7 +1655,7 @@ function handleLine(t, line) {
     if (m.parent_tool_use_id) return;
     for (const b of m.message.content) {
       if (b.type === 'tool_result') {
-        const isQ = t._qIds && t._qIds.has(b.tool_use_id);
+        const isQ = questionIds(t).has(b.tool_use_id);
         pushEvent(t, { k: 'tool_result', id: b.tool_use_id, isError: isQ ? false : !!b.is_error, text: clip(toolResultText(b.content)) });
       }
     }
@@ -2773,6 +2787,13 @@ function autoCleanup() {
   }
   if (hub.uploadsCleanupDays > 0) cleanUploads(hub.uploadsCleanupDays);
 }
+
+// Last line of defence: a stray exception is logged instead of restarting the Hub (which would cut every running chat).
+process.on('uncaughtException', e => console.error(`[${new Date().toISOString()}] uncaughtException:`, e && e.stack || e));
+process.on('unhandledRejection', e => console.error(`[${new Date().toISOString()}] unhandledRejection:`, e && e.stack || e));
+
+// Cannot listen (port taken…): exit so systemd restarts us, instead of a process that is alive but serves nothing.
+server.on('error', e => { console.error(`[${new Date().toISOString()}] server error:`, e && e.stack || e); process.exit(1); });
 
 server.listen(PORT, HOST, () => {
   console.log(`✨ Agents Factory running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);

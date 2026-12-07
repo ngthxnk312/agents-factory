@@ -1482,6 +1482,11 @@ function usageReport(days = 30) {
 const TASKS_FILE = path.join(DATA, 'tasks.json');
 const tasks = new Map();
 const BG_RE = /running in the background \(([\w-]+)\)/;
+// ids of the agent's question tool calls (their answers are not errors); always a Set, whatever was loaded from disk
+function questionIds(t) {
+  if (!(t._qIds instanceof Set)) t._qIds = new Set(Array.isArray(t._qIds) ? t._qIds : []);
+  return t._qIds;
+}
 for (const t of readJSON(TASKS_FILE, []) || []) {
   if (['running', 'queued', 'stopping'].includes(t.status)) { t.status = 'stopped'; Object.assign(t, keyedField('note', 'server.task.hubRestarted')); }
   // "session running in background" error from before the Hub restarted → still show the resolution panel
@@ -1510,7 +1515,9 @@ for (const t of readJSON(TASKS_FILE, []) || []) {
 const procs = new Map();   // id -> { child, idleTimer, restartWith }
 const queue = [];          // ids of tasks waiting their turn
 let saveTimer = null;
-const saveTasks = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => writeJSON(TASKS_FILE, [...tasks.values()]), 300); };
+// Sets do not survive JSON (a Set becomes {}): store question ids as an array, rebuild the Set on load (questionIds)
+const serializeTask = t => (t._qIds instanceof Set ? { ...t, _qIds: [...t._qIds] } : t);
+const saveTasks = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => writeJSON(TASKS_FILE, [...tasks.values()].map(serializeTask)), 300); };
 
 const clients = new Set();
 function broadcast(obj) {
@@ -1630,7 +1637,7 @@ function handleLine(t, line) {
       if (b.type === 'text' && b.text.trim()) { pushEvent(t, { k: 'text', text: b.text }); updateTask(t, { lastText: b.text.slice(0, 300) }); }
       else if (b.type === 'thinking' && b.thinking) pushEvent(t, { k: 'thinking', text: clip(b.thinking, 4000) });
       else if (b.type === 'tool_use') {
-        if (QUESTION_TOOLS.test(b.name)) { (t._qIds = t._qIds || new Set()).add(b.id); t._qAsked = true; }
+        if (QUESTION_TOOLS.test(b.name)) { questionIds(t).add(b.id); t._qAsked = true; }
         pushEvent(t, { k: 'tool', id: b.id, name: b.name, input: b.input });
         updateTask(t, { lastText: `🔧 ${b.name}`, ...progressPatch(t, b.name, b.input) });
       }
@@ -1641,7 +1648,7 @@ function handleLine(t, line) {
     if (m.parent_tool_use_id) return;
     for (const b of m.message.content) {
       if (b.type === 'tool_result') {
-        const isQ = t._qIds && t._qIds.has(b.tool_use_id);
+        const isQ = questionIds(t).has(b.tool_use_id);
         pushEvent(t, { k: 'tool_result', id: b.tool_use_id, isError: isQ ? false : !!b.is_error, text: clip(toolResultText(b.content)) });
       }
     }

@@ -1584,8 +1584,15 @@ function toolResultText(c) {
   return JSON.stringify(c);
 }
 
-// Convert Claude CLI stream-json into compact UI events
+// One bad event must never take the whole Hub down (every running chat dies with it): log it and keep going.
 function handleLine(t, line) {
+  try { handleLineUnsafe(t, line); } catch (e) {
+    console.error(`[${new Date().toISOString()}] handleLine failed for task ${t.id}:`, e && e.stack || e);
+  }
+}
+
+// Convert Claude CLI stream-json into compact UI events
+function handleLineUnsafe(t, line) {
   let m;
   try { m = JSON.parse(line); } catch { return pushEvent(t, { k: 'stderr', text: line }); }
   if (m.type === 'stream_event') {
@@ -2780,6 +2787,13 @@ function autoCleanup() {
   }
   if (hub.uploadsCleanupDays > 0) cleanUploads(hub.uploadsCleanupDays);
 }
+
+// Last line of defence: a stray exception is logged instead of restarting the Hub (which would cut every running chat).
+process.on('uncaughtException', e => console.error(`[${new Date().toISOString()}] uncaughtException:`, e && e.stack || e));
+process.on('unhandledRejection', e => console.error(`[${new Date().toISOString()}] unhandledRejection:`, e && e.stack || e));
+
+// Cannot listen (port taken…): exit so systemd restarts us, instead of a process that is alive but serves nothing.
+server.on('error', e => { console.error(`[${new Date().toISOString()}] server error:`, e && e.stack || e); process.exit(1); });
 
 server.listen(PORT, HOST, () => {
   console.log(`✨ Agents Factory running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);

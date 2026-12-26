@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 388" width="860" height="388" role="img" aria-label="ngthxnk312/agents-factory: 93 clones in the last 14 days">
+<defs>
+  <linearGradient id="afLogoBg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#7c5cff"/><stop offset="0.55" stop-color="#3b82f6"/><stop offset="1" stop-color="#14b8a6"/>
+  </linearGradient>
+  <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#60b0ff"/><stop offset="1" stop-color="#3478eb"/>
+  </linearGradient>
+  <linearGradient id="peakGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#b094ff"/><stop offset="1" stop-color="#7c5cff"/>
+  </linearGradient>
+  <pattern id="plotDots" width="14" height="14" patternUnits="userSpaceOnUse">
+    <circle cx="3" cy="3" r="1.15" fill="#242c44" opacity="0.7"/>
+  </pattern>
+</defs>
+<style>
+  text{font-family:ui-rounded,"SF Pro Rounded","Nunito","Fredoka","Quicksand","Segoe UI",Helvetica,Arial,sans-serif;fill:#f1f5ff}
+  .ttl{font-size:17px;font-weight:800;letter-spacing:-0.2px}
+  .repo{font-size:11.5px;font-weight:600;fill:#9ca7c4}
+  .sub{font-size:11px;font-weight:600;fill:#9ca7c4}
+  .val{font-size:23px;font-weight:800;letter-spacing:-0.4px}
+  .lbl{font-size:11.5px;font-weight:600;fill:#9ca7c4}
+  .ax{font-size:11px;font-weight:700;fill:#9ca7c4}
+  .leg{font-size:11.5px;font-weight:700;fill:#f1f5ff}
+  .pk{font-size:11.5px;font-weight:800;fill:#1b1830}
+  @keyframes puffFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
+  @keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+  .puff{animation:puffFloat 2.8s ease-in-out infinite}
+  .twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.4s ease-in-out infinite}
+  .twinkle2{transform-box:fill-box;transform-origin:center;animation:twinkle 2.4s ease-in-out 1.1s infinite}
+</style>
+
+<!-- Outer cartoon sticker card -->
+<rect x="10" y="10" width="844" height="372" rx="20" fill="#070a12"/>
+<rect x="4" y="4" width="844" height="372" rx="20" fill="#161b2a" stroke="#8c9bc2" stroke-width="2.5"/>
+
+<!-- Header -->
+<g transform="translate(24,16)">
+    <rect x="2.5" y="2.5" width="38" height="38" rx="11" fill="#090d18" opacity="0.22"/>
+    <rect x="0" y="0" width="38" height="38" rx="11" fill="url(#afLogoBg)" stroke="#090d18" stroke-width="2"/>
+    <g transform="translate(3,3)" shape-rendering="crispEdges">
+      <g class="puff">
+        <rect x="22" y="5" width="4" height="2" fill="#e0f2fe"/>
+        <rect x="23" y="4" width="2" height="1" fill="#ffffff"/>
+        <rect x="17" y="3" width="4" height="2" fill="#bae6fd"/>
+        <rect x="18" y="2" width="2" height="1" fill="#ffffff"/>
+      </g>
+      <rect x="8" y="4" width="2" height="4" fill="#fde047"/>
+      <rect x="7" y="5" width="4" height="2" fill="#fde047"/>
+      <rect x="8" y="5" width="2" height="2" fill="#ffffff"/>
+      <rect x="21" y="8" width="6" height="2" fill="#e0e7ff"/>
+      <rect x="22" y="10" width="4" height="2" fill="#fbbf24"/>
+      <rect x="22" y="12" width="4" height="4" fill="#ffffff"/>
+      <rect x="25" y="12" width="1" height="4" fill="#cbd5e1"/>
+      <rect x="10" y="10" width="2" height="2" fill="#ffffff"/>
+      <rect x="8" y="12" width="4" height="2" fill="#ffffff"/>
+      <rect x="6" y="14" width="6" height="2" fill="#ffffff"/>
+      <rect x="18" y="10" width="2" height="2" fill="#ffffff"/>
+      <rect x="16" y="12" width="4" height="2" fill="#ffffff"/>
+      <rect x="14" y="14" width="6" height="2" fill="#ffffff"/>
+      <rect x="5" y="16" width="22" height="11" fill="#ffffff"/>
+      <rect x="26" y="16" width="1" height="11" fill="#cbd5e1"/>
+      <rect x="4" y="27" width="24" height="2" fill="#cbd5e1"/>
+      <rect x="7" y="18" width="2" height="2" fill="#f59e0b"/>
+      <rect x="7" y="22" width="2" height="2" fill="#f59e0b"/>
+      <rect x="23" y="18" width="2" height="2" fill="#f59e0b"/>
+      <rect x="23" y="22" width="2" height="2" fill="#f59e0b"/>
+      <rect x="11" y="18" width="10" height="9" fill="#1e1b4b"/>
+      <rect x="15" y="19" width="2" height="1" fill="#fde047"/>
+      <rect x="13" y="20" width="6" height="5" fill="#2dd4bf"/>
+      <rect x="13" y="20" width="6" height="1" fill="#99f6e4"/>
+      <rect x="14" y="22" width="1" height="2" fill="#1e1b4b"/>
+      <rect x="17" y="22" width="1" height="2" fill="#1e1b4b"/>
+      <rect x="12" y="25" width="8" height="2" fill="#6d5dfc"/>
+    </g>
+  </g>
+<text x="74" y="34" class="ttl">Clone Traffic</text>
+<path class="twinkle" d="M192.0,20.8 Q193.5,24.5 197.2,26.0 Q193.5,27.5 192.0,31.2 Q190.5,27.5 186.8,26.0 Q190.5,24.5 192.0,20.8Z" fill="#fde047"/>
+<text x="74" y="51" class="repo">ngthxnk312/agents-factory</text>
+
+<!-- Updated timestamp pill -->
+<g transform="translate(618,21)">
+  <rect x="2.5" y="2.5" width="210" height="26" rx="13" fill="#090c16"/>
+  <rect x="0" y="0" width="210" height="26" rx="13" fill="#232942" stroke="#8c9bc2" stroke-width="1.6"/>
+  <circle cx="15" cy="13" r="4" fill="#34d399" stroke="#090d18" stroke-width="1.2"/>
+  <text x="26" y="17" class="sub">updated 2026-12-26 03:39 UTC</text>
+</g>
+
+<!-- KPI sticker cards -->
+<g transform="translate(24,68)">
+    <rect x="3" y="3" width="258" height="60" rx="14" fill="#090c16"/>
+    <rect x="0" y="0" width="258" height="60" rx="14" fill="#1a2740" stroke="#8c9bc2" stroke-width="2"/>
+    <circle cx="29" cy="30" r="16" fill="#60a5fa" stroke="#090d18" stroke-width="1.8"/>
+    <g transform="translate(17,18)"><rect x="4" y="7" width="11" height="11" rx="3" fill="#ffffff" stroke="#090d18" stroke-width="1.6"/><rect x="9" y="4" width="11" height="11" rx="3" fill="#dbeafe" stroke="#090d18" stroke-width="1.6"/><path d="M12.5,9.5 H16.5 M14.5,7.5 V11.5" stroke="#090d18" stroke-width="1.6" stroke-linecap="round"/></g>
+    <text x="55" y="29" class="val">93</text>
+    <text x="55" y="47" class="lbl">clones, 14d (42 unique)</text>
+  </g>
+<g transform="translate(297,68)">
+    <rect x="3" y="3" width="258" height="60" rx="14" fill="#090c16"/>
+    <rect x="0" y="0" width="258" height="60" rx="14" fill="#251f42" stroke="#8c9bc2" stroke-width="2"/>
+    <circle cx="29" cy="30" r="16" fill="#a78bfa" stroke="#090d18" stroke-width="1.8"/>
+    <g transform="translate(17,18)"><path d="M12,3.5 L14.6,8.7 L20.3,9.5 L16.1,13.5 L17.1,19.2 L12,16.5 L6.9,19.2 L7.9,13.5 L3.7,9.5 L9.4,8.7 Z" fill="#fde047" stroke="#090d18" stroke-width="1.6" stroke-linejoin="round"/></g>
+    <text x="55" y="29" class="val">583</text>
+    <text x="55" y="47" class="lbl">recorded since 03/11/2026</text>
+  </g>
+<g transform="translate(570,68)">
+    <rect x="3" y="3" width="258" height="60" rx="14" fill="#090c16"/>
+    <rect x="0" y="0" width="258" height="60" rx="14" fill="#31251b" stroke="#8c9bc2" stroke-width="2"/>
+    <circle cx="29" cy="30" r="16" fill="#fbbf24" stroke="#090d18" stroke-width="1.8"/>
+    <g transform="translate(17,18)"><path d="M3,12 Q12,4.5 21,12 Q12,19.5 3,12 Z" fill="#ffffff" stroke="#090d18" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#232136"/><circle cx="10.9" cy="10.8" r="1.2" fill="#ffffff"/></g>
+    <text x="55" y="29" class="val">1</text>
+    <text x="55" y="47" class="lbl">views, 14d (1 unique)</text>
+  </g>
+
+<!-- Plot container -->
+<rect x="24" y="142" width="804" height="222" rx="15" fill="#101421" stroke="#8c9bc2" stroke-width="2"/>
+<rect x="25" y="143" width="802" height="220" rx="14" fill="url(#plotDots)"/>
+
+<!-- Plot caption & legend pills -->
+<text x="40" y="165" class="ax">LAST 30 DAYS</text>
+<g transform="translate(592,151)">
+  <rect x="0" y="0" width="84" height="22" rx="11" fill="#161b2a" stroke="#8c9bc2" stroke-width="1.5"/>
+  <rect x="10" y="5" width="11" height="12" rx="3.5" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.4"/>
+  <text x="27" y="15" class="leg">Clones</text>
+  <rect x="92" y="0" width="132" height="22" rx="11" fill="#161b2a" stroke="#8c9bc2" stroke-width="1.5"/>
+  <line x1="101" y1="11" x2="119" y2="11" stroke="#ff7e47" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="110" cy="11" r="4" fill="#ff7e47" stroke="#090d18" stroke-width="1.5"/>
+  <text x="125" y="15" class="leg">Unique cloners</text>
+</g>
+
+<!-- Chart series -->
+<text x="56" y="340.0" text-anchor="end" class="ax">0</text><line x1="66" x2="812" y1="301.0" y2="301.0" stroke="#28314a" stroke-width="1.4" stroke-dasharray="4 5"/><text x="56" y="305.0" text-anchor="end" class="ax">50</text><line x1="66" x2="812" y1="266.0" y2="266.0" stroke="#28314a" stroke-width="1.4" stroke-dasharray="4 5"/><text x="56" y="270.0" text-anchor="end" class="ax">100</text><line x1="66" x2="812" y1="231.0" y2="231.0" stroke="#28314a" stroke-width="1.4" stroke-dasharray="4 5"/><text x="56" y="235.0" text-anchor="end" class="ax">150</text><line x1="66" x2="812" y1="196.0" y2="196.0" stroke="#28314a" stroke-width="1.4" stroke-dasharray="4 5"/><text x="56" y="200.0" text-anchor="end" class="ax">200</text>
+<path d="M73.3,336.0V331.4Q73.3,326.9 77.8,326.9H84.6Q89.2,326.9 89.2,331.4V336.0Z" fill="#090c16"/><path d="M98.1,336.0V315.4Q98.1,309.4 104.1,309.4H108.1Q114.1,309.4 114.1,315.4V336.0Z" fill="#090c16"/><path d="M123.0,336.0V323.1Q123.0,317.1 129.0,317.1H132.9Q138.9,317.1 138.9,323.1V336.0Z" fill="#090c16"/><path d="M147.9,336.0V335.2Q147.9,333.2 149.9,333.2H161.8Q163.8,333.2 163.8,335.2V336.0Z" fill="#090c16"/><path d="M172.7,336.0V331.8Q172.7,327.6 176.9,327.6H184.5Q188.7,327.6 188.7,331.8V336.0Z" fill="#090c16"/><path d="M197.6,336.0V330.8Q197.6,325.5 202.9,325.5H208.3Q213.5,325.5 213.5,330.8V336.0Z" fill="#090c16"/><path d="M222.5,336.0V265.7Q222.5,259.7 228.5,259.7H232.4Q238.4,259.7 238.4,265.7V336.0Z" fill="#090c16"/><path d="M247.3,336.0V318.2Q247.3,312.2 253.3,312.2H257.3Q263.3,312.2 263.3,318.2V336.0Z" fill="#090c16"/><path d="M272.2,336.0V334.5Q272.2,332.5 274.2,332.5H286.1Q288.1,332.5 288.1,334.5V336.0Z" fill="#090c16"/><path d="M297.1,336.0V337.3Q297.1,335.3 299.1,335.3H311.0Q313.0,335.3 313.0,337.3V336.0Z" fill="#090c16"/><path d="M321.9,336.0V323.8Q321.9,317.8 327.9,317.8H331.9Q337.9,317.8 337.9,323.8V336.0Z" fill="#090c16"/><path d="M346.8,336.0V330.8Q346.8,325.5 352.1,325.5H357.5Q362.7,325.5 362.7,330.8V336.0Z" fill="#090c16"/><path d="M371.7,336.0V337.3Q371.7,335.3 373.7,335.3H385.6Q387.6,335.3 387.6,337.3V336.0Z" fill="#090c16"/><path d="M396.5,336.0V336.6Q396.5,334.6 398.5,334.6H410.5Q412.5,334.6 412.5,336.6V336.0Z" fill="#090c16"/><path d="M421.4,336.0V332.5Q421.4,329.0 424.9,329.0H433.8Q437.3,329.0 437.3,332.5V336.0Z" fill="#090c16"/><path d="M446.3,336.0V335.2Q446.3,333.2 448.3,333.2H460.2Q462.2,333.2 462.2,335.2V336.0Z" fill="#090c16"/><path d="M471.1,336.0V336.6Q471.1,334.6 473.1,334.6H485.1Q487.1,334.6 487.1,336.6V336.0Z" fill="#090c16"/><path d="M496.0,336.0V325.9Q496.0,319.9 502.0,319.9H505.9Q511.9,319.9 511.9,325.9V336.0Z" fill="#090c16"/><path d="M520.9,336.0V335.2Q520.9,333.2 522.9,333.2H534.8Q536.8,333.2 536.8,335.2V336.0Z" fill="#090c16"/><path d="M545.7,336.0V335.2Q545.7,333.2 547.7,333.2H559.7Q561.7,333.2 561.7,335.2V336.0Z" fill="#090c16"/><path d="M570.6,336.0V337.3Q570.6,335.3 572.6,335.3H584.5Q586.5,335.3 586.5,337.3V336.0Z" fill="#090c16"/><path d="M595.5,336.0V337.3Q595.5,335.3 597.5,335.3H609.4Q611.4,335.3 611.4,337.3V336.0Z" fill="#090c16"/><path d="M620.3,336.0V336.6Q620.3,334.6 622.3,334.6H634.3Q636.3,334.6 636.3,336.6V336.0Z" fill="#090c16"/><path d="M645.2,336.0V331.4Q645.2,326.9 649.8,326.9H656.6Q661.1,326.9 661.1,331.4V336.0Z" fill="#090c16"/><path d="M670.1,336.0V335.2Q670.1,333.2 672.1,333.2H684.0Q686.0,333.2 686.0,335.2V336.0Z" fill="#090c16"/><path d="M694.9,336.0V332.1Q694.9,328.3 698.8,328.3H707.0Q710.9,328.3 710.9,332.1V336.0Z" fill="#090c16"/><path d="M719.8,336.0V332.1Q719.8,328.3 723.7,328.3H731.9Q735.7,328.3 735.7,332.1V336.0Z" fill="#090c16"/><path d="M744.7,336.0V335.9Q744.7,333.9 746.7,333.9H758.6Q760.6,333.9 760.6,335.9V336.0Z" fill="#090c16"/>
+<g><path d="M70.5,336.0V331.4Q70.5,326.9 75.0,326.9H81.8Q86.4,326.9 86.4,331.4V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>27/11: 13 clones, 7 unique</title></path></g><g><path d="M95.3,336.0V315.4Q95.3,309.4 101.3,309.4H105.3Q111.3,309.4 111.3,315.4V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>28/11: 38 clones, 16 unique</title></path><rect x="98.5" y="312.9" width="3.2" height="18.0" rx="1.6" fill="#ffffff" opacity="0.42"/></g><g><path d="M120.2,336.0V323.1Q120.2,317.1 126.2,317.1H130.1Q136.1,317.1 136.1,323.1V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>29/11: 27 clones, 14 unique</title></path><rect x="123.4" y="320.6" width="3.2" height="10.9" rx="1.6" fill="#ffffff" opacity="0.42"/></g><g><path d="M145.1,336.0V335.2Q145.1,333.2 147.1,333.2H159.0Q161.0,333.2 161.0,335.2V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>30/11: 4 clones, 3 unique</title></path></g><g><path d="M169.9,336.0V331.8Q169.9,327.6 174.1,327.6H181.7Q185.9,327.6 185.9,331.8V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>01/12: 12 clones, 7 unique</title></path></g><g><path d="M194.8,336.0V330.8Q194.8,325.5 200.1,325.5H205.5Q210.7,325.5 210.7,330.8V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>02/12: 15 clones, 10 unique</title></path></g><g><path d="M219.7,336.0V265.7Q219.7,259.7 225.7,259.7H229.6Q235.6,259.7 235.6,265.7V336.0Z" fill="url(#peakGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>03/12: 109 clones, 38 unique</title></path><rect x="222.9" y="263.2" width="3.2" height="18.0" rx="1.6" fill="#ffffff" opacity="0.42"/></g><g><path d="M244.5,336.0V318.2Q244.5,312.2 250.5,312.2H254.5Q260.5,312.2 260.5,318.2V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>04/12: 34 clones, 18 unique</title></path><rect x="247.7" y="315.7" width="3.2" height="15.8" rx="1.6" fill="#ffffff" opacity="0.42"/></g><g><path d="M269.4,336.0V334.5Q269.4,332.5 271.4,332.5H283.3Q285.3,332.5 285.3,334.5V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>05/12: 5 clones, 3 unique</title></path></g><g><path d="M294.3,336.0V337.3Q294.3,335.3 296.3,335.3H308.2Q310.2,335.3 310.2,337.3V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>06/12: 1 clones, 1 unique</title></path></g><g><path d="M319.1,336.0V323.8Q319.1,317.8 325.1,317.8H329.1Q335.1,317.8 335.1,323.8V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>07/12: 26 clones, 13 unique</title></path><rect x="322.3" y="321.3" width="3.2" height="10.2" rx="1.6" fill="#ffffff" opacity="0.42"/></g><g><path d="M344.0,336.0V330.8Q344.0,325.5 349.3,325.5H354.7Q359.9,325.5 359.9,330.8V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>08/12: 15 clones, 10 unique</title></path></g><g><path d="M368.9,336.0V337.3Q368.9,335.3 370.9,335.3H382.8Q384.8,335.3 384.8,337.3V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>09/12: 1 clones, 1 unique</title></path></g><g><path d="M393.7,336.0V336.6Q393.7,334.6 395.7,334.6H407.7Q409.7,334.6 409.7,336.6V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>10/12: 2 clones, 2 unique</title></path></g><g><path d="M418.6,336.0V332.5Q418.6,329.0 422.1,329.0H431.0Q434.5,329.0 434.5,332.5V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>11/12: 10 clones, 6 unique</title></path></g><g><path d="M443.5,336.0V335.2Q443.5,333.2 445.5,333.2H457.4Q459.4,333.2 459.4,335.2V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>12/12: 4 clones, 3 unique</title></path></g><g><path d="M468.3,336.0V336.6Q468.3,334.6 470.3,334.6H482.3Q484.3,334.6 484.3,336.6V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>13/12: 2 clones, 2 unique</title></path></g><g><path d="M493.2,336.0V325.9Q493.2,319.9 499.2,319.9H503.1Q509.1,319.9 509.1,325.9V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>14/12: 23 clones, 12 unique</title></path><rect x="496.4" y="323.4" width="3.2" height="8.1" rx="1.6" fill="#ffffff" opacity="0.42"/></g><g><path d="M518.1,336.0V335.2Q518.1,333.2 520.1,333.2H532.0Q534.0,333.2 534.0,335.2V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>15/12: 4 clones, 3 unique</title></path></g><g><path d="M542.9,336.0V335.2Q542.9,333.2 544.9,333.2H556.9Q558.9,333.2 558.9,335.2V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>16/12: 4 clones, 4 unique</title></path></g><g><path d="M567.8,336.0V337.3Q567.8,335.3 569.8,335.3H581.7Q583.7,335.3 583.7,337.3V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>17/12: 1 clones, 1 unique</title></path></g><g><path d="M592.7,336.0V337.3Q592.7,335.3 594.7,335.3H606.6Q608.6,335.3 608.6,337.3V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>18/12: 1 clones, 1 unique</title></path></g><g><path d="M617.5,336.0V336.6Q617.5,334.6 619.5,334.6H631.5Q633.5,334.6 633.5,336.6V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>19/12: 2 clones, 2 unique</title></path></g><g><path d="M642.4,336.0V331.4Q642.4,326.9 647.0,326.9H653.8Q658.3,326.9 658.3,331.4V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>20/12: 13 clones, 8 unique</title></path></g><g><path d="M667.3,336.0V335.2Q667.3,333.2 669.3,333.2H681.2Q683.2,333.2 683.2,335.2V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>21/12: 4 clones, 3 unique</title></path></g><g><path d="M692.1,336.0V332.1Q692.1,328.3 696.0,328.3H704.2Q708.1,328.3 708.1,332.1V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>22/12: 11 clones, 7 unique</title></path></g><g><path d="M717.0,336.0V332.1Q717.0,328.3 720.9,328.3H729.1Q732.9,328.3 732.9,332.1V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>23/12: 11 clones, 6 unique</title></path></g><g><path d="M741.9,336.0V335.9Q741.9,333.9 743.9,333.9H755.8Q757.8,333.9 757.8,335.9V336.0Z" fill="url(#barGrad)" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"><title>24/12: 3 clones, 2 unique</title></path></g>
+<line x1="62" x2="816" y1="336.0" y2="336.0" stroke="#8c9bc2" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M78.4,331.1 C86.7,330.1 95.0,325.6 103.3,324.8 C111.6,324.0 119.9,324.7 128.2,326.2 C136.5,327.7 144.7,333.1 153.0,333.9 C161.3,334.7 169.6,331.9 177.9,331.1 C186.2,330.3 194.5,332.6 202.8,329.0 C211.1,325.4 219.3,310.3 227.6,309.4 C235.9,308.5 244.2,319.3 252.5,323.4 C260.8,327.5 269.1,331.9 277.4,333.9 C285.7,335.9 293.9,336.0 302.2,335.3 C310.5,334.1 318.8,327.9 327.1,326.9 C335.4,325.8 343.7,327.6 352.0,329.0 C360.3,330.4 368.5,334.4 376.8,335.3 C385.1,336.0 393.4,335.2 401.7,334.6 C410.0,334.0 418.3,331.9 426.6,331.8 C434.9,331.7 443.1,333.4 451.4,333.9 C459.7,334.4 468.0,335.7 476.3,334.6 C484.6,333.6 492.9,327.7 501.2,327.6 C509.5,327.5 517.7,333.0 526.0,333.9 C534.3,334.8 542.6,333.0 550.9,333.2 C559.2,333.4 567.5,334.9 575.8,335.3 C584.1,335.7 592.3,335.4 600.6,335.3 C608.9,335.2 617.2,335.4 625.5,334.6 C633.8,333.8 642.1,330.5 650.4,330.4 C658.7,330.3 666.9,333.8 675.2,333.9 C683.5,334.0 691.8,331.5 700.1,331.1 C708.4,330.8 716.7,331.2 725.0,331.8 C733.3,332.4 741.5,333.9 749.8,334.6 C758.1,335.3 766.4,335.8 774.7,336.0 C783.0,336.0 791.3,336.0 799.6,336.0" fill="none" stroke="#101421" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><path d="M78.4,331.1 C86.7,330.1 95.0,325.6 103.3,324.8 C111.6,324.0 119.9,324.7 128.2,326.2 C136.5,327.7 144.7,333.1 153.0,333.9 C161.3,334.7 169.6,331.9 177.9,331.1 C186.2,330.3 194.5,332.6 202.8,329.0 C211.1,325.4 219.3,310.3 227.6,309.4 C235.9,308.5 244.2,319.3 252.5,323.4 C260.8,327.5 269.1,331.9 277.4,333.9 C285.7,335.9 293.9,336.0 302.2,335.3 C310.5,334.1 318.8,327.9 327.1,326.9 C335.4,325.8 343.7,327.6 352.0,329.0 C360.3,330.4 368.5,334.4 376.8,335.3 C385.1,336.0 393.4,335.2 401.7,334.6 C410.0,334.0 418.3,331.9 426.6,331.8 C434.9,331.7 443.1,333.4 451.4,333.9 C459.7,334.4 468.0,335.7 476.3,334.6 C484.6,333.6 492.9,327.7 501.2,327.6 C509.5,327.5 517.7,333.0 526.0,333.9 C534.3,334.8 542.6,333.0 550.9,333.2 C559.2,333.4 567.5,334.9 575.8,335.3 C584.1,335.7 592.3,335.4 600.6,335.3 C608.9,335.2 617.2,335.4 625.5,334.6 C633.8,333.8 642.1,330.5 650.4,330.4 C658.7,330.3 666.9,333.8 675.2,333.9 C683.5,334.0 691.8,331.5 700.1,331.1 C708.4,330.8 716.7,331.2 725.0,331.8 C733.3,332.4 741.5,333.9 749.8,334.6 C758.1,335.3 766.4,335.8 774.7,336.0 C783.0,336.0 791.3,336.0 799.6,336.0" fill="none" stroke="#ff7e47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g><circle cx="78.4" cy="331.1" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>27/11: 7 unique cloners</title></circle><circle cx="77.0" cy="329.7" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="103.3" cy="324.8" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>28/11: 16 unique cloners</title></circle><circle cx="101.9" cy="323.4" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="128.2" cy="326.2" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>29/11: 14 unique cloners</title></circle><circle cx="126.8" cy="324.8" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="153.0" cy="333.9" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>30/11: 3 unique cloners</title></circle><circle cx="151.6" cy="332.5" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="177.9" cy="331.1" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>01/12: 7 unique cloners</title></circle><circle cx="176.5" cy="329.7" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="202.8" cy="329.0" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>02/12: 10 unique cloners</title></circle><circle cx="201.4" cy="327.6" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="227.6" cy="309.4" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>03/12: 38 unique cloners</title></circle><circle cx="226.2" cy="308.0" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="252.5" cy="323.4" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>04/12: 18 unique cloners</title></circle><circle cx="251.1" cy="322.0" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="277.4" cy="333.9" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>05/12: 3 unique cloners</title></circle><circle cx="276.0" cy="332.5" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="302.2" cy="335.3" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>06/12: 1 unique cloners</title></circle><circle cx="300.8" cy="333.9" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="327.1" cy="326.9" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>07/12: 13 unique cloners</title></circle><circle cx="325.7" cy="325.5" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="352.0" cy="329.0" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>08/12: 10 unique cloners</title></circle><circle cx="350.6" cy="327.6" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="376.8" cy="335.3" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>09/12: 1 unique cloners</title></circle><circle cx="375.4" cy="333.9" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="401.7" cy="334.6" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>10/12: 2 unique cloners</title></circle><circle cx="400.3" cy="333.2" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="426.6" cy="331.8" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>11/12: 6 unique cloners</title></circle><circle cx="425.2" cy="330.4" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="451.4" cy="333.9" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>12/12: 3 unique cloners</title></circle><circle cx="450.0" cy="332.5" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="476.3" cy="334.6" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>13/12: 2 unique cloners</title></circle><circle cx="474.9" cy="333.2" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="501.2" cy="327.6" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>14/12: 12 unique cloners</title></circle><circle cx="499.8" cy="326.2" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="526.0" cy="333.9" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>15/12: 3 unique cloners</title></circle><circle cx="524.6" cy="332.5" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="550.9" cy="333.2" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>16/12: 4 unique cloners</title></circle><circle cx="549.5" cy="331.8" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="575.8" cy="335.3" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>17/12: 1 unique cloners</title></circle><circle cx="574.4" cy="333.9" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="600.6" cy="335.3" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>18/12: 1 unique cloners</title></circle><circle cx="599.2" cy="333.9" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="625.5" cy="334.6" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>19/12: 2 unique cloners</title></circle><circle cx="624.1" cy="333.2" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="650.4" cy="330.4" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>20/12: 8 unique cloners</title></circle><circle cx="649.0" cy="329.0" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="675.2" cy="333.9" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>21/12: 3 unique cloners</title></circle><circle cx="673.8" cy="332.5" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="700.1" cy="331.1" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>22/12: 7 unique cloners</title></circle><circle cx="698.7" cy="329.7" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="725.0" cy="331.8" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>23/12: 6 unique cloners</title></circle><circle cx="723.6" cy="330.4" r="1.4" fill="#ffffff" opacity="0.88"/></g><g><circle cx="749.8" cy="334.6" r="4.6" fill="#ff7e47" stroke="#090d18" stroke-width="1.8"><title>24/12: 2 unique cloners</title></circle><circle cx="748.4" cy="333.2" r="1.4" fill="#ffffff" opacity="0.88"/></g>
+<g class="peak-pop">
+      <rect x="205.1" y="229.2" width="49.5" height="22" rx="11" fill="#090d18" opacity="0.28"/>
+      <path d="M222.6,247.7 L227.6,254.7 L232.6,247.7 Z" fill="#fbbf24" stroke="#090d18" stroke-width="1.8" stroke-linejoin="round"/>
+      <rect x="202.9" y="226.7" width="49.5" height="22" rx="11" fill="#fbbf24" stroke="#090d18" stroke-width="1.8"/>
+      <path d="M224.0,247.2 H231.2" stroke="#fbbf24" stroke-width="2.4"/>
+      <text x="227.6" y="241.7" text-anchor="middle" class="pk">★ 109</text>
+      <path class="twinkle" d="M194.9,226.1 Q196.2,229.4 199.5,230.7 Q196.2,232.0 194.9,235.3 Q193.6,232.0 190.3,230.7 Q193.6,229.4 194.9,226.1Z" fill="#fde047"/>
+      <path class="twinkle2" d="M260.4,225.9 Q261.4,228.6 264.2,229.7 Q261.4,230.8 260.4,233.5 Q259.3,230.8 256.6,229.7 Q259.3,228.6 260.4,225.9Z" fill="#fde047"/>
+    </g>
+<line x1="177.9" x2="177.9" y1="336.0" y2="340.0" stroke="#8c9bc2" stroke-width="1.6" stroke-linecap="round"/><text x="177.9" y="354.0" text-anchor="middle" class="ax">01/12</text><line x1="302.2" x2="302.2" y1="336.0" y2="340.0" stroke="#8c9bc2" stroke-width="1.6" stroke-linecap="round"/><text x="302.2" y="354.0" text-anchor="middle" class="ax">06/12</text><line x1="426.6" x2="426.6" y1="336.0" y2="340.0" stroke="#8c9bc2" stroke-width="1.6" stroke-linecap="round"/><text x="426.6" y="354.0" text-anchor="middle" class="ax">11/12</text><line x1="550.9" x2="550.9" y1="336.0" y2="340.0" stroke="#8c9bc2" stroke-width="1.6" stroke-linecap="round"/><text x="550.9" y="354.0" text-anchor="middle" class="ax">16/12</text><line x1="675.2" x2="675.2" y1="336.0" y2="340.0" stroke="#8c9bc2" stroke-width="1.6" stroke-linecap="round"/><text x="675.2" y="354.0" text-anchor="middle" class="ax">21/12</text><line x1="799.6" x2="799.6" y1="336.0" y2="340.0" stroke="#8c9bc2" stroke-width="1.6" stroke-linecap="round"/><text x="799.6" y="354.0" text-anchor="middle" class="ax">26/12</text>
+</svg>

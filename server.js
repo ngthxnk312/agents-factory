@@ -17,6 +17,28 @@ const HOME = os.homedir();
 const CFG_FILE = process.env.HUB_CONFIG || path.join(__dirname, 'hub.config.json');
 const CFG = (() => { try { return JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); } catch { return {}; } })();
 const expandHome = p => (typeof p === 'string' ? p.replace(/^~(?=\/|$)/, HOME) : p);
+const IS_MAC = process.platform === 'darwin';
+
+// GUI launchers (launchd, systemd, Finder/Dock) start the Hub without the login shell's PATH, so agent CLIs
+// installed under ~/.local/bin, nvm or Homebrew are "not found". Append the usual install dirs that exist.
+function extendPath() {
+  const nvmBins = (() => {
+    const root = path.join(process.env.NVM_DIR || path.join(HOME, '.nvm'), 'versions', 'node');
+    try { return fs.readdirSync(root).sort().reverse().map(v => path.join(root, v, 'bin')); } catch { return []; }
+  })();
+  const extra = [
+    path.join(HOME, '.local', 'bin'), path.join(HOME, 'bin'), path.join(HOME, '.npm-global', 'bin'),
+    path.join(HOME, '.bun', 'bin'), path.join(HOME, '.volta', 'bin'), path.join(HOME, '.cargo', 'bin'),
+    ...nvmBins,
+    '/opt/homebrew/bin', '/opt/homebrew/sbin', '/usr/local/bin', '/usr/local/sbin',
+    '/home/linuxbrew/.linuxbrew/bin', '/snap/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin',
+    ...(Array.isArray(CFG.extraPath) ? CFG.extraPath.map(expandHome) : []),
+  ];
+  const cur = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  const add = extra.filter(d => !cur.includes(d) && fs.existsSync(d));
+  if (add.length) process.env.PATH = [...cur, ...add].join(path.delimiter);
+}
+extendPath();
 const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || expandHome(CFG.claudeConfigDir) || path.join(HOME, '.claude');
 const CLAUDE_JSON = path.join(HOME, '.claude.json');
 const SESSIONS_DIR = path.join(CLAUDE_DIR, 'projects');
@@ -2241,13 +2263,56 @@ function openTerminal(cwd, sessionId, attachId, cmdOverride) {
   const defAg = AGENTS[defaultAgentKey()];
   const defBin = (defAg && defAg.bin) || 'claude';
   const cmd = cmdOverride || (attachId ? `claude attach ${attachId}` : sessionId ? (defAg && defAg.resumeCmd ? defAg.resumeCmd({ sessionId }) : `claude --resume ${sessionId}`) : defBin);
-  // for a different terminal on another machine: hub.config.json → "terminal": ["konsole", "--workdir", "{cwd}", "-e", "bash", "-lc", "{cmd}; exec bash"]
-  if (Array.isArray(CFG.terminal) && CFG.terminal.length) {
-    const [bin, ...rest] = CFG.terminal.map(x => String(x).replace('{cwd}', cwd).replace('{cmd}', cmd));
-    const c = spawn(bin, rest, { detached: true, stdio: 'ignore' }); c.on('error', () => {}); c.unref(); return;
+  launchTerminal(terminalCandidates(cwd, cmd), cwd);
+}
+
+const shQuote = s => `'${String(s).replace(/'/g, `'\\''`)}'`;
+const asQuote = s => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+
+// Ordered list of ways to open a terminal; the first one that starts wins.
+// hub.config.json "terminal": an argv array with {cwd}/{cmd} (any OS), or on macOS just an app name: "Terminal" | "iTerm".
+function terminalCandidates(cwd, cmd) {
+  const list = [];
+  const conf = CFG.terminal;
+  if (Array.isArray(conf) && conf.length) {
+    list.push({ argv: conf.map(x => String(x).replaceAll('{cwd}', cwd).replaceAll('{cmd}', cmd)) });
   }
-  const child = spawn('gnome-terminal', ['--working-directory', cwd, '--', 'bash', '-lc', `${cmd}; exec bash`], { detached: true, stdio: 'ignore' });
-  child.on('error', () => spawn('x-terminal-emulator', ['-e', `bash -lc 'cd "${cwd}" && ${cmd}; exec bash'`], { detached: true, stdio: 'ignore' }).unref());
+  const line = `cd ${shQuote(cwd)} && ${cmd}`;
+  if (IS_MAC) {
+    // osascript returns quickly, so a non-zero exit (app missing, Automation permission denied) means "try the next one"
+    const iterm = ['-e', 'tell application "iTerm"', '-e', 'activate', '-e', 'create window with default profile',
+      '-e', `tell current session of current window to write text ${asQuote(line)}`, '-e', 'end tell'];
+    const terminal = ['-e', `tell application "Terminal" to do script ${asQuote(line)}`, '-e', 'tell application "Terminal" to activate'];
+    const wantIterm = typeof conf === 'string' && /iterm/i.test(conf);
+    if (wantIterm) list.push({ argv: ['osascript', ...iterm], checkExit: true });
+    list.push({ argv: ['osascript', ...terminal], checkExit: true });
+    // last resort: a .command file opens in the default terminal app
+    list.push({ commandFile: `#!/bin/zsh -l\n${line}\nexec $SHELL -l\n` });
+    return list;
+  }
+  const keep = `${cmd}; exec bash`;
+  list.push({ argv: ['gnome-terminal', '--working-directory', cwd, '--', 'bash', '-lc', keep] });
+  list.push({ argv: ['konsole', '--workdir', cwd, '-e', 'bash', '-lc', keep] });
+  list.push({ argv: ['xfce4-terminal', '--working-directory', cwd, '-x', 'bash', '-lc', keep] });
+  list.push({ argv: ['x-terminal-emulator', '-e', 'bash', '-lc', `${line}; exec bash`] });
+  list.push({ argv: ['xterm', '-e', 'bash', '-lc', `${line}; exec bash`] });
+  return list;
+}
+
+function launchTerminal(list, cwd, i = 0) {
+  const c = list[i];
+  if (!c) { console.error(`[terminal] could not open a terminal for ${cwd}; set "terminal" in hub.config.json`); return; }
+  const next = why => { console.error(`[terminal] ${c.argv ? c.argv[0] : 'open .command'} failed (${why}), trying the next option`); launchTerminal(list, cwd, i + 1); };
+  let argv = c.argv;
+  if (c.commandFile) {
+    const file = path.join(os.tmpdir(), `agents-factory-${crypto.randomBytes(4).toString('hex')}.command`);
+    try { fs.writeFileSync(file, c.commandFile, { mode: 0o700 }); } catch (e) { return next(e.code || e.message); }
+    argv = ['open', file];
+  }
+  let done = false;
+  const child = spawn(argv[0], argv.slice(1), { detached: true, stdio: 'ignore' });
+  child.on('error', e => { if (!done) { done = true; next(e.code || e.message); } });
+  if (c.checkExit || c.commandFile) child.on('exit', code => { if (!done && code) { done = true; next('exit ' + code); } });
   child.unref();
 }
 
@@ -2705,9 +2770,11 @@ function dirSize(d) {
 }
 function moveToTrash(f) {
   return new Promise(resolve => {
-    execFile('gio', ['trash', f], err => {
+    // macOS 14+ ships /usr/bin/trash (moves into the user's Trash); Linux desktops have gio
+    const [bin, args] = IS_MAC ? ['trash', [f]] : ['gio', ['trash', f]];
+    execFile(bin, args, err => {
       if (!err) return resolve(true);
-      // no gio -> move into the Hub's data/trash
+      // no trash tool -> move into the Hub's data/trash
       try {
         const dest = path.join(DATA, 'trash', dayKey(Date.now()), path.basename(path.dirname(f)));
         fs.mkdirSync(dest, { recursive: true });

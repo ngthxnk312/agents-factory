@@ -22,10 +22,10 @@ Hiện là dự án cá nhân, sau này có thể mở cho cộng đồng. Ba ng
 ## Chạy, khởi động lại, thử nghiệm
 
 ```bash
-./start.sh                                # bật server nếu chưa chạy (ưu tiên dịch vụ systemd), mở trình duyệt
+./start.sh                                # bật server nếu chưa chạy (ưu tiên dịch vụ systemd / launchd), mở trình duyệt
 systemctl --user restart agents-factory   # nạp lại sau khi sửa server.js / agents.js
 tail -f hub.log                           # log server
-./install.sh                              # trên máy mới: hub.config.json + dịch vụ systemd + biểu tượng menu
+./install.sh                              # trên máy mới: hub.config.json + dịch vụ systemd (Linux) hoặc agent launchd (macOS) + biểu tượng/app
 ```
 
 - **Sửa file trong `public/` không cần khởi động lại.** Server đọc file tĩnh trực tiếp từ ổ đĩa, nên chỉ cần Ctrl+F5 trên trình duyệt.
@@ -54,8 +54,8 @@ PORT=7499 HUB_DATA=$D node server.js     # thư mục dữ liệu riêng; đọc
 server.js           Server HTTP + toàn bộ backend (một file, chia mục bằng "// ---------- … ----------")
 agents.js           Adapter cho agent ngoài Claude (agy, codex, gemini, tuỳ ý): dựng tham số + đọc output JSON từng dòng; tự nạp danh sách model cho mọi agent, kể cả Claude
 hub.config.json     Cấu hình theo máy (không đưa lên git). Mẫu: hub.config.example.json
-hub-service.sh      Điểm chạy cho systemd: nạp lại PATH (pyenv, sdkman, linuxbrew…) rồi chạy `node server.js`
-install.sh          Tạo cấu hình, dịch vụ systemd (agents-factory.service), biểu tượng menu; có --uninstall
+hub-service.sh      Điểm chạy cho systemd/launchd: nạp lại PATH (Homebrew, nvm, pyenv, sdkman…) rồi chạy `node server.js`; `--print-path` in ra PATH đó
+install.sh          Tạo cấu hình, dịch vụ systemd + biểu tượng menu (Linux) hoặc agent launchd local.agents-factory + app trong ~/Applications (macOS); có --uninstall
 start.sh            Bật server nếu cần + mở trình duyệt
 public/
   index.html        Khung trang: thanh trên, cột trái, các tab, hộp giao việc. Thứ tự nạp script là quan trọng (xem dưới)
@@ -120,6 +120,8 @@ data/               Dữ liệu lúc chạy (không đưa lên git): hub.json, t
 - `--resume` báo lỗi "running in the background (<id>)" khi một agent `claude --bg` đang giữ phiên. Hub nhận ra lỗi này (`BG_RE`) và cho 3 lựa chọn: tách nhánh, dừng rồi chuyển vào Hub, hoặc mở bằng terminal.
 - CLI `agy` cần gắn liền nội dung vào cờ: `-p=<nội dung>`, không phải `-p <nội dung>`. Khi chạy không tương tác, `agy` tự từ chối chạy lệnh trừ khi dùng `--mode accept-edits` hoặc `--dangerously-skip-permissions`.
 - % hạn mức là của **tài khoản** (gồm cả các máy khác dùng chung tài khoản); số token là của **máy này**. Giao diện không bao giờ được trình bày cái này như cái kia.
+- Hub được launchd/systemd/Finder khởi động thì không có PATH của shell đăng nhập, nên `agy` trong `~/.local/bin` hay CLI cài qua nvm/Homebrew sẽ báo "không tìm thấy". `extendPath()` trong server.js thêm các thư mục đó lúc khởi động; giữ nó chạy trước mọi lần spawn agent.
+- `openTerminal` thử lần lượt (`terminalCandidates()`): argv trong cấu hình, rồi mặc định theo hệ điều hành (macOS: iTerm/Terminal qua `osascript`, rồi file `.command`; Linux: gnome-terminal → konsole → xfce4-terminal → x-terminal-emulator → xterm). Thiếu lệnh hoặc `osascript` lỗi (bị từ chối quyền Automation) thì chuyển sang cách tiếp theo và ghi vào `hub.log`.
 - Claude Code không có lệnh liệt kê model. Danh sách model đọc từ bản Claude Code đã cài (`readClaudeCatalog()` trong agents.js): ưu tiên danh mục có cấu trúc (`latest_per_family`, bản ghi `display_name`, `model_selector_state`), dự phòng bằng cách quét lỏng các chuỗi `claude-<dòng>-<số>` khi bản mới đổi cấu trúc nội bộ. Không bao giờ hard-code model ID của Claude; nguồn hiện `scan` trên giao diện nghĩa là không thấy danh mục có cấu trúc và có thể cần cập nhật mẫu đọc.
 
 ## Quy tắc bảo mật
@@ -128,7 +130,7 @@ data/               Dữ liệu lúc chạy (không đưa lên git): hub.json, t
 - **API file** (`/api/fs/*`): mọi đường dẫn phải đi qua `fsResolve()`. Hàm này lấy đường dẫn thật (`realpath`) và yêu cầu kết quả nằm trong một thư mục project mà Hub biết, nên symlink trỏ ra ngoài bị chặn. Không thêm đường xử lý nào bỏ qua bước này.
 - **Xem trước file của project:** `/api/fs/raw` **chỉ phục vụ ảnh**, kèm header `Content-Security-Policy: sandbox`. Không bao giờ phục vụ file HTML của project từ địa chỉ của Hub, vì trang đó sẽ dùng được API của Hub và điều khiển được agent.
 - **Thông tin bí mật:** được che trước khi cấu hình MCP gửi xuống trình duyệt (`maskServer` / `maskStr`). Phần mới nào trả về cấu hình cũng phải che như vậy.
-- **File của Claude Code chỉ được đọc** (`~/.claude/projects/*.jsonl`, `~/.claude.json`), không bao giờ ghi vào. Tên phiên do anh đặt lưu trong `hub.json` (`names`); xoá phiên nghĩa là chuyển vào Thùng rác (`gio trash`).
+- **File của Claude Code chỉ được đọc** (`~/.claude/projects/*.jsonl`, `~/.claude.json`), không bao giờ ghi vào. Tên phiên do anh đặt lưu trong `hub.json` (`names`); xoá phiên nghĩa là chuyển vào Thùng rác (`gio trash` trên Linux, `trash` trên macOS 14+).
 - **Tiến trình con:** luôn chạy bằng mảng tham số, không bao giờ ghép chuỗi lệnh shell từ dữ liệu người dùng nhập. `openTerminal` chỉ ghép lệnh shell từ ID đã kiểm tra hợp lệ.
 
 ## Quy ước giao diện

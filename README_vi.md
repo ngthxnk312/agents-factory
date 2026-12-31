@@ -93,7 +93,7 @@ Danh sách model được **tự động nạp từ từng CLI** (`agy models`, 
 
 ## Cấu hình
 
-Cấu hình riêng của từng máy nằm trong `hub.config.json`. File này được `install.sh` tạo từ `hub.config.example.json`. Gồm: tên và avatar hiển thị, cổng, thư mục dữ liệu, thư mục cấu hình Claude, lệnh mở terminal, thư mục skill thêm, lệnh và model của từng agent.
+Cấu hình riêng của từng máy nằm trong `hub.config.json`. File này được `install.sh` tạo từ `hub.config.example.json`. Gồm: tên và avatar hiển thị, cổng, thư mục dữ liệu, thư mục cấu hình Claude, lệnh mở terminal (mảng argv có `{cwd}`/`{cmd}`, hoặc `"Terminal"`/`"iTerm"` trên macOS), thư mục PATH thêm (`extraPath`), thư mục skill thêm, lệnh và model của từng agent.
 
 Biến môi trường được ưu tiên hơn file cấu hình:
 
@@ -118,6 +118,23 @@ systemctl --user stop agents-factory      # tắt; dùng disable để bỏ tự
 tail -f hub.log                           # xem log
 ./install.sh --uninstall                  # gỡ dịch vụ và biểu tượng (giữ dữ liệu)
 ```
+
+## Tự chạy khi mở máy (macOS, launchd)
+
+Trên macOS, `install.sh` tự nhận ra và cài thay thế:
+- Agent launchd `~/Library/LaunchAgents/local.agents-factory.plist`. Agent này chạy `hub-service.sh`, file này thêm Homebrew, nvm và `~/.local/bin` vào PATH.
+- App mở nhanh `~/Applications/Agents Factory.app`, tìm được bằng Spotlight, Launchpad hoặc Dock.
+
+`install.sh` cũng ghi `"terminal": "Terminal"` vào `hub.config.json` mới tạo. Dùng iTerm2 thì đổi thành `"iTerm"`. Lần đầu Hub mở terminal, macOS sẽ hỏi quyền Automation cho Terminal/iTerm. Nếu từ chối, Hub chuyển sang mở một file `.command`.
+
+```bash
+launchctl kickstart -k gui/$(id -u)/local.agents-factory   # khởi động lại sau khi sửa server.js
+launchctl bootout gui/$(id -u)/local.agents-factory        # tắt đến lần đăng nhập sau
+tail -f hub.log                                            # xem log
+./install.sh --uninstall                                   # gỡ agent và app (giữ dữ liệu)
+```
+
+Bản thân server cũng tự thêm các thư mục cài đặt thường gặp vào PATH: `~/.local/bin`, nvm, `/opt/homebrew/bin`, `/usr/local/bin`, và `extraPath` trong cấu hình. Nhờ vậy, khởi động bằng cách nào cũng tìm thấy CLI của agent.
 
 ## Phát triển
 

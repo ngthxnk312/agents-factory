@@ -370,7 +370,7 @@ textarea { resize: vertical; line-height: 1.5; }
 .composer .big-edit.show, .composer.big .big-edit { display: inline-flex; }
 .composer.big textarea { height: 68vh !important; max-height: none; }
 #prompt { max-height: 55vh; min-height: 140px; }
-.statusline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.statusline { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; min-width: 0; font-size: 12px; color: var(--muted); font-family: var(--mono); }
 .statusline select { width: auto; padding: 3px 8px; font-size: 12px; border-radius: 8px; font-family: var(--font); }
 .statusline .ctx { display: inline-flex; align-items: center; gap: 6px; }
 .statusline .ctx .meter { width: 80px; margin: 0; height: 6px; }
@@ -486,15 +486,16 @@ select.csel-native { display: none !important; }
 .proj-count { white-space: nowrap; flex: none; }
 
 /* compact usage limits in header / chat bar */
-.rl-box { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 6px 10px; font-size: 12px; color: var(--muted); }
+.rl-box { display: flex; flex-wrap: nowrap; flex-shrink: 0; white-space: nowrap; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 6px 10px; font-size: 12px; color: var(--muted); }
 .rl-box:hover { border-color: var(--coral); }
 .rl-box.warn { border-color: var(--amber); background: var(--amber-bg); }
 .rl-box.crit { border-color: var(--rose); background: var(--rose-bg); animation: pulse 2s infinite; }
-.rl-group { display: inline-flex; align-items: center; gap: 10px; }
+/* 5h + 7d always share one line; fixed-width numbers so a jump from 9% to 100% or 35m to 4d12h never reflows it */
+.rl-group { display: inline-flex; flex-wrap: nowrap; flex-shrink: 0; align-items: center; gap: 10px; white-space: nowrap; }
 .rl-group.sl { cursor: pointer; padding: 2px 8px; border-radius: 8px; background: var(--soft); }
 .rl { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .rl-l { font-weight: 600; color: var(--muted); font-size: 11px; }
-.rl b { color: var(--ink); font-variant-numeric: tabular-nums; font-size: 12px; min-width: 28px; }
+.rl b { display: inline-block; width: 4.2ch; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 12px; }
 .rl.warn b { color: var(--amber-ink); }
 .rl.crit b { color: var(--rose-ink); }
 .meter.mini { width: 46px; height: 5px; margin: 0; }
@@ -693,7 +694,7 @@ body[data-files="edit"] .fx-editor { display: flex; }
 .sp-item.on, .sp-item:hover { background: var(--coral-bg); }
 .sp-name { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
 .sp-desc { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
-.rl-reset { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: -1px; }
+.rl-reset { display: inline-block; min-width: 7.5ch; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: -1px; }
 .ctx-anchor { position: fixed; width: 0; height: 0; pointer-events: none; outline: none; }
 
 /* ---------- permission modes: colors like the Claude Code terminal status line ---------- */
@@ -926,3 +927,18 @@ body:not([data-files="edit"]) .fx-tree > .rs-h { display: none; }
 .model-refresh { width: 20px; height: 20px; font-size: 12px; line-height: 1; padding: 0; border-radius: 6px; }
 .model-refresh.spin { animation: spin .7s linear infinite; pointer-events: none; opacity: .7; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- statusline: keep one line ---------- */
+/* everything except the model/permission pickers keeps its width; on narrow chats drop the reset hints, then allow wrapping */
+.statusline > :not(.csel):not(.sp) { flex-shrink: 0; white-space: nowrap; }
+.statusline > .csel.sm { flex: 0 1 auto; min-width: 72px; }
+/* the chat panel width varies independently of the window, so react to the statusline's own width */
+.statusline { container-type: inline-size; }
+@container (max-width: 860px) { .statusline .rl-reset, .statusline .ctx .meter { display: none; } }
+@container (max-width: 680px) { .statusline .meter.mini { display: none; } }
+/* live counters: tabular digits + reserved width so a growing cost/token count does not shove its neighbours */
+.statusline .sl-tok, .statusline .sl-cost, .statusline .ctx { font-variant-numeric: tabular-nums; }
+.statusline .sl-tok { min-width: 13ch; }
+.statusline .sl-cost { min-width: 11.5ch; }
+.statusline > .csel.sm { min-width: 56px; }
+@container (max-width: 620px) { .statusline .sl-tok { display: none; } }

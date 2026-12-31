@@ -16,10 +16,10 @@ It is a personal project for now, and may be open-sourced later. Keep it:
 ## Run, restart, test
 
 ```bash
-./start.sh                            # start the server if it isn't running (prefers the systemd service), open the browser
+./start.sh                            # start the server if it isn't running (prefers the systemd / launchd service), open the browser
 systemctl --user restart agents-factory   # reload after changing server.js / agents.js
 tail -f hub.log                       # server log
-./install.sh                          # on a new machine: hub.config.json + systemd user service + app launcher
+./install.sh                          # on a new machine: hub.config.json + systemd user service (Linux) or launchd agent (macOS) + app launcher
 ```
 
 - **Changes in `public/` need no restart.** The server serves static files from disk, so Ctrl+F5 in the browser picks them up.
@@ -48,8 +48,8 @@ PORT=7499 HUB_DATA=$D node server.js     # separate data dir, real ~/.claude rea
 server.js           HTTP server + everything backend (single file, sections marked with "// ---------- … ----------")
 agents.js           Adapters for non-Claude agents (agy, codex, gemini, custom) — args builder + JSON-line parser; live model discovery for every agent, Claude included
 hub.config.json     Per-machine config (gitignored). Template: hub.config.example.json
-hub-service.sh      Entry point for systemd: restores PATH (pyenv, sdkman, linuxbrew…) then `node server.js`
-install.sh          Creates config, systemd unit (agents-factory.service), .desktop launcher; --uninstall
+hub-service.sh      Entry point for systemd/launchd: restores PATH (Homebrew, nvm, pyenv, sdkman…) then `node server.js`; `--print-path` prints it
+install.sh          Creates config, systemd unit + .desktop launcher (Linux) or launchd agent local.agents-factory + ~/Applications app (macOS); --uninstall
 start.sh            Start-if-needed + open browser
 public/
   index.html        Shell: topbar, sidebar, tabs, compose dialog. Script order matters (see below)
@@ -101,6 +101,8 @@ Script load order: `icons.js → i18n.js → ui.js → files.js → slash.js →
 - `--resume` fails with "running in the background (<id>)" when a `claude --bg` agent holds the session. The Hub detects this (`BG_RE`) and offers three options: fork, stop-and-move, or attach.
 - The `agy` CLI needs the prompt attached to the flag: `-p=<text>`, not `-p <text>`. In headless mode `agy` auto-denies commands unless it runs with `--mode accept-edits` or `--dangerously-skip-permissions`.
 - Rate-limit percentages belong to the **account** and include other machines. Token counts belong to **this machine**. The UI must never present one as the other.
+- A Hub started by launchd/systemd/Finder has no login-shell PATH, so `agy` in `~/.local/bin` or CLIs under nvm/Homebrew are "not found". `extendPath()` in server.js appends those folders at startup; keep it before anything spawns an agent.
+- `openTerminal` tries a chain (`terminalCandidates()`): the configured argv, then per-OS defaults (macOS: iTerm/Terminal via `osascript`, then a `.command` file; Linux: gnome-terminal → konsole → xfce4-terminal → x-terminal-emulator → xterm). A missing binary or a failing `osascript` (Automation permission denied) moves on to the next one and is logged to `hub.log`.
 - Claude Code has no "list models" command. Its models are read from the installed build (`readClaudeCatalog()` in agents.js): the structured catalog (`latest_per_family`, `display_name` records, `model_selector_state`) first, a loose scan of quoted `claude-<family>-<n>` ids as fallback when a build changes those internal shapes. Never hard-code Claude model IDs; a source of `scan` in the UI means the structured catalog was not found and the patterns may need updating.
 
 ## Security rules
@@ -109,7 +111,7 @@ Script load order: `icons.js → i18n.js → ui.js → files.js → slash.js →
 - **File API** (`/api/fs/*`): paths go through `fsResolve()`, which `realpath`s them and requires the result to stay inside a project root known to the Hub. Symlinks that escape the root are rejected. Never add a code path that skips it.
 - **Previewing project files:** `/api/fs/raw` serves **images only**, with `Content-Security-Policy: sandbox`. Never serve project HTML from the Hub origin, because the page would get the Hub's API with full agent control.
 - **Secrets:** they are masked before MCP config reaches the browser (`maskServer` / `maskStr`). Keep that masking in place for anything new that returns config.
-- **Claude Code's own files are read-only** (`~/.claude/projects/*.jsonl`, `~/.claude.json`): never write to them. Session renames live in `hub.json` (`names`), and deleting a session moves it to the system trash (`gio trash`).
+- **Claude Code's own files are read-only** (`~/.claude/projects/*.jsonl`, `~/.claude.json`): never write to them. Session renames live in `hub.json` (`names`), and deleting a session moves it to the system trash (`gio trash` on Linux, `trash` on macOS 14+).
 - **Child processes:** spawn them with argument arrays, never shell strings built from user input. `openTerminal` builds a shell command only from validated IDs.
 
 ## Frontend conventions

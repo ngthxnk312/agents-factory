@@ -84,7 +84,7 @@ Models are **auto-discovered** from each installed CLI (`agy models`, `codex app
 
 ## Configuration
 
-Per-machine settings live in `hub.config.json` (created from `hub.config.example.json` by `install.sh`): display name and avatar, port, data folder, Claude config folder, terminal command, extra skill folders, agent binaries and models. Environment variables override it:
+Per-machine settings live in `hub.config.json` (created from `hub.config.example.json` by `install.sh`): display name and avatar, port, data folder, Claude config folder, terminal command (an argv array with `{cwd}`/`{cmd}`, or `"Terminal"`/`"iTerm"` on macOS), extra PATH folders (`extraPath`), extra skill folders, agent binaries and models. Environment variables override it:
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -105,6 +105,23 @@ systemctl --user stop agents-factory      # stop / disable to remove autostart
 tail -f hub.log                           # logs
 ./install.sh --uninstall                  # remove service and launcher (keeps data)
 ```
+
+## Autostart (macOS, launchd)
+
+`install.sh` detects macOS and installs instead:
+- a launchd agent `~/Library/LaunchAgents/local.agents-factory.plist` (runs `hub-service.sh`, which adds Homebrew, nvm and `~/.local/bin` to PATH);
+- a launcher app `~/Applications/Agents Factory.app` (Spotlight / Launchpad / Dock).
+
+It also writes `"terminal": "Terminal"` into a new `hub.config.json`. Use `"iTerm"` for iTerm2. The first time the Hub opens a terminal, macOS asks you to allow Automation for Terminal/iTerm. If you refuse, the Hub falls back to opening a `.command` file.
+
+```bash
+launchctl kickstart -k gui/$(id -u)/local.agents-factory   # restart after changing server.js
+launchctl bootout gui/$(id -u)/local.agents-factory        # stop until the next login
+tail -f hub.log                                            # logs
+./install.sh --uninstall                                   # remove agent and launcher (keeps data)
+```
+
+The server itself also appends the usual install folders (`~/.local/bin`, nvm, `/opt/homebrew/bin`, `/usr/local/bin`, plus `extraPath` from the config) to PATH, so agent CLIs are found however it was started.
 
 ## Development
 

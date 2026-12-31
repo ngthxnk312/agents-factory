@@ -936,3 +936,9 @@ body:not([data-files="edit"]) .fx-tree > .rs-h { display: none; }
 .statusline { container-type: inline-size; }
 @container (max-width: 860px) { .statusline .rl-reset, .statusline .ctx .meter { display: none; } }
 @container (max-width: 680px) { .statusline .meter.mini { display: none; } }
+/* live counters: tabular digits + reserved width so a growing cost/token count does not shove its neighbours */
+.statusline .sl-tok, .statusline .sl-cost, .statusline .ctx { font-variant-numeric: tabular-nums; }
+.statusline .sl-tok { min-width: 13ch; }
+.statusline .sl-cost { min-width: 11.5ch; }
+.statusline > .csel.sm { min-width: 56px; }
+@container (max-width: 620px) { .statusline .sl-tok { display: none; } }

@@ -1725,8 +1725,8 @@ function statusLine(t) {
     ${(() => { const ag = agentDef(t.agent); const ms = [['', tr('app.chat.defaultModel')], ...(ag.models || []).map(([v, l]) => [v, '🧠 ' + l])]; if (t.model && !ms.some(m => m[0] === t.model)) ms.push([t.model, '🧠 ' + t.model]); ms.push([CUSTOM_MODEL_VAL, '✎ ' + tr('app.model.customOpt')]); ms.push([REFRESH_MODELS_VAL, '↻ ' + tr('app.model.refreshOpt')]); return sel('chatModel', t.model, ms); })()}
     ${sel('chatPerm', t.permissionMode, (agentDef(t.agent).modes.length ? agentDef(t.agent).modes : ['']).concat(agentDef(t.agent).modes.includes(t.permissionMode || '') ? [] : [t.permissionMode || '']).map(m => [m, permInfo(m)[0]]))}
     <span class="ctx" title="${tr('app.chat.ctxTip')}">${tr('app.chat.ctx', { used: fmtTok(ctx), win: fmtTok(win) })} <span class="meter ${meterCls(pct)}"><i style="width:${Math.max(1, pct)}%"></i></span></span>
-    <span title="${esc(tr('app.chat.tokTip') + (crTok ? ` · Cache: ${fmtTok(crTok)}` : ''))}">↑${fmtTok(inTok + crTok)} ↓${fmtTok(outTok)}</span>
-    ${t.costUsd ? `<span>💰 ${money(t.costUsd)}</span>` : ''}
+    <span class="sl-tok" title="${esc(tr('app.chat.tokTip') + (crTok ? ` · Cache: ${fmtTok(crTok)}` : ''))}">↑${fmtTok(inTok + crTok)} ↓${fmtTok(outTok)}</span>
+    ${t.costUsd ? `<span class="sl-cost">💰 ${money(t.costUsd)}</span>` : ''}
     <span class="sp"></span>${rlMini('sl')}`;
 }
 
